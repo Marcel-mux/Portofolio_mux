@@ -24,12 +24,16 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://portofolio-mux-one.vercel.app'),
+  metadataBase: new URL('https://marcelt.is-a.dev'),
+  alternates: {
+    canonical: '/',
+  },
   title: 'Marcelino M. Turangan: AI Systems, Web/PWA & Linux Ops',
   description:
     'Portofolio Marcelino M. Turangan: agen AI otonom (Hermes Cockpit, Antigravity Discord Gateway, WA/TG bots), aplikasi Web/PWA, dan armada Linux ARM64 di Nusantara (IKN).',
   openGraph: {
     type: 'website',
+    url: 'https://marcelt.is-a.dev',
     title: 'Marcelino M. Turangan: AI Systems, Web/PWA & Linux Ops',
     description:
       'Agen AI otonom, aplikasi Web/PWA, dan infrastruktur Linux self-hosted ARM64 berjalan 24/7 di Nusantara (IKN).',

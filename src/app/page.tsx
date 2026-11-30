@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import {
@@ -38,18 +38,74 @@ type Scheme = 'dark' | 'light';
 type CronFilterKey = 'all' | 'active' | 'agent' | 'paused';
 type SectionId = 'projects' | 'infra' | 'background' | 'contact';
 
+const THEME_EVENT = 'portfolio-theme-change';
+const LANG_EVENT = 'portfolio-lang-change';
+let memorySchemeOverride: Scheme | null | undefined = undefined;
+let memoryLangOverride: Lang | null = null;
+
 function getStoredOverride(): Scheme | null {
   try {
     const val = localStorage.getItem('color-scheme');
     return val === 'dark' || val === 'light' ? val : null;
   } catch {
-    return null;
+    return memorySchemeOverride === undefined ? null : memorySchemeOverride;
   }
 }
 
 function getSystemScheme(): Scheme {
   if (typeof window === 'undefined') return 'dark';
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function getThemeSnapshot(): Scheme {
+  return getStoredOverride() ?? getSystemScheme();
+}
+
+function getThemeServerSnapshot(): Scheme {
+  return 'dark';
+}
+
+function subscribeTheme(onStoreChange: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === null || e.key === 'color-scheme') onStoreChange();
+  };
+  mq.addEventListener('change', onStoreChange);
+  window.addEventListener('storage', onStorage);
+  window.addEventListener(THEME_EVENT, onStoreChange);
+  return () => {
+    mq.removeEventListener('change', onStoreChange);
+    window.removeEventListener('storage', onStorage);
+    window.removeEventListener(THEME_EVENT, onStoreChange);
+  };
+}
+
+function getLangSnapshot(): Lang {
+  try {
+    const val = localStorage.getItem('portfolio-lang');
+    if (val === 'id' || val === 'en') return val;
+  } catch {
+    if (memoryLangOverride) return memoryLangOverride;
+  }
+  return 'id';
+}
+
+function getLangServerSnapshot(): Lang {
+  return 'id';
+}
+
+function subscribeLang(onStoreChange: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === null || e.key === 'portfolio-lang') onStoreChange();
+  };
+  window.addEventListener('storage', onStorage);
+  window.addEventListener(LANG_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener('storage', onStorage);
+    window.removeEventListener(LANG_EVENT, onStoreChange);
+  };
 }
 
 function applySchemeToDom(override: Scheme | null, resolved: Scheme): void {
@@ -273,8 +329,12 @@ function ProjectMedia({
 }
 
 export default function Home() {
-  const [resolvedTheme, setResolvedTheme] = useState<Scheme>('dark');
-  const [lang, setLang] = useState<Lang>('id');
+  const resolvedTheme = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getThemeServerSnapshot
+  );
+  const lang = useSyncExternalStore(subscribeLang, getLangSnapshot, getLangServerSnapshot);
   const [activeTab, setActiveTab] = useState<TabKey>('all');
   const [infraTab, setInfraTab] = useState<InfraTabKey>('fleet');
   const [cronFilter, setCronFilter] = useState<CronFilterKey>('all');
@@ -286,49 +346,13 @@ export default function Home() {
   const dialogContentRef = useRef<HTMLDivElement | null>(null);
   const pressedOutsideRef = useRef(false);
 
-  const syncFromPreference = useCallback(() => {
-    const override = getStoredOverride();
-    const resolved = override ?? getSystemScheme();
-    setResolvedTheme(resolved);
-    applySchemeToDom(override, resolved);
-  }, []);
+  useEffect(() => {
+    applySchemeToDom(getStoredOverride(), resolvedTheme);
+  }, [resolvedTheme]);
 
   useEffect(() => {
-    syncFromPreference();
-
-    try {
-      const savedLang = localStorage.getItem('portfolio-lang');
-      if (savedLang === 'id' || savedLang === 'en') {
-        setLang(savedLang);
-      }
-    } catch {}
-
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleMediaChange = () => {
-      const override = getStoredOverride();
-      if (!override) {
-        const next = mq.matches ? 'dark' : 'light';
-        setResolvedTheme(next);
-        applySchemeToDom(null, next);
-      }
-    };
-    const handleStorage = (e: StorageEvent) => {
-      if (e.key === null || e.key === 'color-scheme') {
-        syncFromPreference();
-      }
-      if (e.key === 'portfolio-lang') {
-        const val = e.newValue;
-        if (val === 'id' || val === 'en') setLang(val);
-      }
-    };
-
-    mq.addEventListener('change', handleMediaChange);
-    window.addEventListener('storage', handleStorage);
-    return () => {
-      mq.removeEventListener('change', handleMediaChange);
-      window.removeEventListener('storage', handleStorage);
-    };
-  }, [syncFromPreference]);
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   useEffect(() => {
     const ids: SectionId[] = ['projects', 'infra', 'background', 'contact'];
@@ -376,6 +400,7 @@ export default function Home() {
     const system = getSystemScheme();
     const target: Scheme = resolvedTheme === 'dark' ? 'light' : 'dark';
     const nextOverride: Scheme | null = target === system ? null : target;
+    memorySchemeOverride = nextOverride;
 
     try {
       if (nextOverride) {
@@ -385,30 +410,52 @@ export default function Home() {
       }
     } catch {}
 
-    setResolvedTheme(target);
     applySchemeToDom(nextOverride, target);
+    window.dispatchEvent(new Event(THEME_EVENT));
   };
 
   const toggleLang = () => {
     const next: Lang = lang === 'id' ? 'en' : 'id';
-    setLang(next);
+    memoryLangOverride = next;
     try {
       localStorage.setItem('portfolio-lang', next);
     } catch {}
+    document.documentElement.lang = next;
+    window.dispatchEvent(new Event(LANG_EVENT));
   };
 
   const copyEmail = async () => {
+    const email = 'marcelturangan2@gmail.com';
+    let copied = false;
     try {
-      await navigator.clipboard.writeText('marcelturangan2@gmail.com');
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2000);
+      await navigator.clipboard.writeText(email);
+      copied = true;
     } catch {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = email;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        copied = false;
+      }
+    }
+    if (copied) {
       setCopiedEmail(true);
       setTimeout(() => setCopiedEmail(false), 2000);
     }
   };
 
   const t = translations[lang];
+
+  const activeCronCount = cronJobs.filter((j) => j.status === 'active').length;
+  const pausedCronCount = cronJobs.filter((j) => j.status === 'paused').length;
+  const agentCronCount = cronJobs.filter((j) => j.mode === 'agent').length;
 
   const filteredProjects =
     activeTab === 'all' ? projectItems : projectItems.filter((p) => p.categories.includes(activeTab));
@@ -802,10 +849,10 @@ export default function Home() {
               >
                 {(
                   [
-                    { key: 'fleet', label: t.infra.tabs.fleet },
-                    { key: 'services', label: t.infra.tabs.services },
-                    { key: 'mesh', label: t.infra.tabs.mesh },
-                    { key: 'cron', label: t.infra.tabs.cron },
+                    { key: 'fleet', label: `${t.infra.tabs.fleet} (${cloudFleetNodes.length})` },
+                    { key: 'services', label: `${t.infra.tabs.services} (${liveServices.length})` },
+                    { key: 'mesh', label: `${t.infra.tabs.mesh} (${meshNodes.length})` },
+                    { key: 'cron', label: `${t.infra.tabs.cron} (${cronJobs.length})` },
                     { key: 'gateway', label: t.infra.tabs.gateway },
                   ] as const
                 ).map((tab) => {
@@ -978,10 +1025,10 @@ export default function Home() {
                     <div className="px-4 sm:px-5 py-2.5 border-b border-black/[0.06] dark:border-white/[0.06] bg-black/[0.015] dark:bg-white/[0.015] flex flex-wrap items-center gap-1.5">
                       {(
                         [
-                          { key: 'all', label: t.infra.cronFilters.all },
-                          { key: 'active', label: t.infra.cronFilters.active },
-                          { key: 'agent', label: t.infra.cronFilters.agent },
-                          { key: 'paused', label: t.infra.cronFilters.paused },
+                          { key: 'all', label: `${t.infra.cronFilters.all} (${cronJobs.length})` },
+                          { key: 'active', label: `${t.infra.cronFilters.active} (${activeCronCount})` },
+                          { key: 'agent', label: `${t.infra.cronFilters.agent} (${agentCronCount})` },
+                          { key: 'paused', label: `${t.infra.cronFilters.paused} (${pausedCronCount})` },
                         ] as const
                       ).map((f) => {
                         const selected = cronFilter === f.key;
@@ -1064,7 +1111,9 @@ export default function Home() {
                     </div>
                     <div className="px-4 sm:px-5 py-3 border-t border-black/[0.08] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.02] flex items-center gap-2 text-[13px] font-mono text-black/70 dark:text-white/65">
                       <Terminal size={14} aria-hidden="true" />
-                      <span>{t.infra.cronFooter}</span>
+                      <span>
+                        {`${activeCronCount} ${lang === 'id' ? 'aktif' : 'active'} · ${pausedCronCount} paused · ${t.infra.cronFooterSuffix}`}
+                      </span>
                     </div>
                   </div>
                 )}
