@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import Image from 'next/image';
 import { AnimatePresence, motion, MotionConfig, useScroll, useSpring } from 'framer-motion';
 import {
@@ -214,6 +215,57 @@ function applyThemeColorMeta(palette: PaletteKey, resolved: Scheme): void {
   meta.setAttribute('content', pal.bg[resolved]);
 }
 
+type ViewTransitionDoc = Document & {
+  startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+};
+
+function runThemeTransition(originEl: HTMLElement | null, update: () => void): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    update();
+    return;
+  }
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const doc = document as ViewTransitionDoc;
+
+  if (!reducedMotion && typeof doc.startViewTransition === 'function') {
+    const rect = originEl?.getBoundingClientRect();
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+    const y = rect ? rect.top + rect.height / 2 : 32;
+    const maxRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+    const root = document.documentElement;
+    root.style.setProperty('--vt-x', `${x}px`);
+    root.style.setProperty('--vt-y', `${y}px`);
+    root.style.setProperty('--vt-r', `${maxRadius}px`);
+    root.classList.add('vt-active');
+
+    const vt = doc.startViewTransition(() => {
+      flushSync(update);
+    });
+    vt.finished
+      .catch(() => {})
+      .finally(() => {
+        root.classList.remove('vt-active');
+      });
+    return;
+  }
+
+  if (!reducedMotion) {
+    const root = document.documentElement;
+    root.classList.add('theme-transitioning');
+    update();
+    window.setTimeout(() => {
+      root.classList.remove('theme-transitioning');
+    }, 550);
+    return;
+  }
+
+  update();
+}
+
 const CARD_EASE = [0.16, 1, 0.3, 1] as const;
 
 function FadeWords({
@@ -245,7 +297,7 @@ function FadeWords({
                 ease: CARD_EASE,
               },
             }}
-            viewport={{ once: true, amount: 0.25 }}
+            viewport={{ once: false, amount: 'some' }}
             className="inline-block"
           >
             {word}
@@ -572,12 +624,14 @@ export default function Home() {
     return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
   };
 
-  const toggleTheme = () => {
+  const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
     const system = getSystemScheme();
     const target: Scheme = resolvedTheme === 'dark' ? 'light' : 'dark';
     const nextOverride: Scheme | null = target === system ? null : target;
-    setStoredScheme(nextOverride, target);
-    applyThemeColorMeta(palette, target);
+    runThemeTransition(e.currentTarget, () => {
+      setStoredScheme(nextOverride, target);
+      applyThemeColorMeta(palette, target);
+    });
   };
 
   const toggleLang = () => {
@@ -650,10 +704,16 @@ export default function Home() {
     };
   }, [paletteMenuOpen]);
 
-  const selectPalette = (next: PaletteKey) => {
-    setStoredPalette(next);
-    applyThemeColorMeta(next, resolvedTheme);
-    setPaletteMenuOpen(false);
+  const selectPalette = (next: PaletteKey, e: React.MouseEvent<HTMLButtonElement>) => {
+    if (next === palette) {
+      setPaletteMenuOpen(false);
+      return;
+    }
+    runThemeTransition(e.currentTarget, () => {
+      setStoredPalette(next);
+      applyThemeColorMeta(next, resolvedTheme);
+      setPaletteMenuOpen(false);
+    });
   };
 
   const activePaletteObj = PALETTES.find((p) => p.id === palette) ?? PALETTES[0];
@@ -806,7 +866,7 @@ export default function Home() {
                               type="button"
                               role="menuitemradio"
                               aria-checked={isSelected}
-                              onClick={() => selectPalette(p.id)}
+                              onClick={(e) => selectPalette(p.id, e)}
                               className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition-colors ${
                                 isSelected
                                   ? 'bg-p-text/10 font-semibold'
@@ -1011,7 +1071,7 @@ export default function Home() {
                 <motion.span
                   initial={{ opacity: 0 }}
                   whileInView={{ opacity: 1 }}
-                  viewport={{ once: true, amount: 0.5 }}
+                  viewport={{ once: false, amount: 'some' }}
                   transition={{ duration: 0.45 }}
                   className="text-[13px] font-mono uppercase tracking-wider text-p-accent block mb-1.5"
                 >
@@ -1081,7 +1141,7 @@ export default function Home() {
                       scale: 1,
                       transition: { duration: 0.8, ease: CARD_EASE },
                     }}
-                    viewport={{ once: true, amount: 0.08 }}
+                    viewport={{ once: false, amount: 'some' }}
                     exit={{
                       opacity: 0,
                       x: fromX / 2,
@@ -1118,7 +1178,7 @@ export default function Home() {
                           y: 0,
                           transition: { duration: 0.65, delay: 0.14, ease: CARD_EASE },
                         }}
-                        viewport={{ once: true, amount: 0.15 }}
+                        viewport={{ once: false, amount: 'some' }}
                         className="w-full flex-1 min-w-0"
                       >
                         <div className="hidden lg:block">
@@ -1150,7 +1210,7 @@ export default function Home() {
                                 y: 0,
                                 transition: { duration: 0.42, delay: 0.08 + cIdx * 0.05, ease: CARD_EASE },
                               }}
-                              viewport={{ once: true, amount: 0.2 }}
+                              viewport={{ once: false, amount: 'some' }}
                               whileHover={{ y: -2, scale: 1.06, transition: { duration: 0.16, delay: 0, ease: CARD_EASE } }}
                               transition={{ duration: 0.16, delay: 0, ease: CARD_EASE }}
                               className="text-[12.5px] font-mono px-2 py-0.5 rounded bg-p-text/[0.05] border border-p-text/10 text-p-text/85 cursor-default"
@@ -1198,7 +1258,7 @@ export default function Home() {
               <motion.span
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
-                viewport={{ once: true, amount: 0.5 }}
+                viewport={{ once: false, amount: 'some' }}
                 transition={{ duration: 0.45 }}
                 className="text-[13px] font-mono uppercase tracking-wider text-p-accent block mb-1.5"
               >
@@ -1210,7 +1270,7 @@ export default function Home() {
               <motion.p
                 initial={{ opacity: 0, y: 8 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.4 }}
+                viewport={{ once: false, amount: 'some' }}
                 transition={{ duration: 0.5, delay: 0.14, ease: CARD_EASE }}
                 className="text-base text-p-text/75 max-w-2xl leading-relaxed"
               >
@@ -1228,7 +1288,7 @@ export default function Home() {
                 scale: 1,
                 transition: { duration: 0.72, ease: CARD_EASE },
               }}
-              viewport={{ once: true, amount: 0.06 }}
+              viewport={{ once: false, amount: 'some' }}
               className="glass-card rounded-xl border border-p-text/15 overflow-hidden"
             >
               {/* Top Console Status Bar */}
@@ -1591,7 +1651,7 @@ export default function Home() {
               <motion.span
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
-                viewport={{ once: true, amount: 0.5 }}
+                viewport={{ once: false, amount: 'some' }}
                 transition={{ duration: 0.45 }}
                 className="text-[13px] font-mono uppercase tracking-wider text-p-accent block mb-1.5"
               >
@@ -1615,7 +1675,7 @@ export default function Home() {
                         filter: 'blur(0px)',
                         transition: { duration: 0.72, delay: idx * 0.12, ease: CARD_EASE },
                       }}
-                      viewport={{ once: true, amount: 0.2 }}
+                      viewport={{ once: false, amount: 'some' }}
                       className={idx === 0 ? 'pb-6' : 'pt-6'}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1">
@@ -1645,7 +1705,7 @@ export default function Home() {
                   scale: 1,
                   transition: { duration: 0.75, ease: CARD_EASE },
                 }}
-                viewport={{ once: true, amount: 0.15 }}
+                viewport={{ once: false, amount: 'some' }}
                 className="lg:col-span-4"
               >
                 <div className="float-subtle glass-card glass-sheen rounded-xl border border-p-text/15 p-6 flex flex-col justify-between gap-5">
@@ -1680,7 +1740,7 @@ export default function Home() {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={{ once: false, amount: 'some' }}
               transition={{ duration: 0.5, ease: CARD_EASE }}
             >
               <h3 className="font-display text-lg sm:text-xl font-semibold tracking-tight mb-4">
@@ -1697,7 +1757,7 @@ export default function Home() {
                       filter: 'blur(0px)',
                       transition: { duration: 0.65, delay: rIdx * 0.1, ease: CARD_EASE },
                     }}
-                    viewport={{ once: true, amount: 0.2 }}
+                    viewport={{ once: false, amount: 'some' }}
                     className="py-3.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6"
                   >
                     <div className="sm:w-48 shrink-0 text-[13px] font-mono font-medium text-p-text/90">
@@ -1714,7 +1774,7 @@ export default function Home() {
                             y: 0,
                             transition: { duration: 0.42, delay: iIdx * 0.045, ease: CARD_EASE },
                           }}
-                          viewport={{ once: true, amount: 0.2 }}
+                          viewport={{ once: false, amount: 'some' }}
                           whileHover={{ y: -3, scale: 1.06, transition: { duration: 0.16, delay: 0, ease: CARD_EASE } }}
                           transition={{ duration: 0.16, delay: 0, ease: CARD_EASE }}
                           className="text-[13px] font-mono px-2.5 py-0.5 rounded bg-p-text/[0.05] border border-p-text/10 text-p-text/85 cursor-default"
@@ -1738,7 +1798,7 @@ export default function Home() {
               <motion.span
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
-                viewport={{ once: true, amount: 0.5 }}
+                viewport={{ once: false, amount: 'some' }}
                 transition={{ duration: 0.45 }}
                 className="text-[13px] font-mono uppercase tracking-wider text-p-accent block mb-2"
               >
@@ -1750,7 +1810,7 @@ export default function Home() {
               <motion.p
                 initial={{ opacity: 0, y: 8 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.4 }}
+                viewport={{ once: false, amount: 'some' }}
                 transition={{ duration: 0.5, delay: 0.14, ease: CARD_EASE }}
                 className="text-base text-p-text/80 leading-relaxed max-w-xl"
               >
@@ -1767,7 +1827,7 @@ export default function Home() {
                   filter: 'blur(0px)',
                   transition: { duration: 0.68, delay: 0.05, ease: CARD_EASE },
                 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: false, amount: 'some' }}
                 href="https://wa.me/628979360724?text=Halo%20Marcelino,%20saya%20tertarik%20bekerjasama%20untuk%20proyek"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -1788,7 +1848,7 @@ export default function Home() {
                   filter: 'blur(0px)',
                   transition: { duration: 0.68, delay: 0.15, ease: CARD_EASE },
                 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: false, amount: 'some' }}
                 type="button"
                 onClick={copyEmail}
                 className={`${btnSecondaryClass} justify-between`}
@@ -1814,7 +1874,7 @@ export default function Home() {
                   filter: 'blur(0px)',
                   transition: { duration: 0.68, delay: 0.25, ease: CARD_EASE },
                 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: false, amount: 'some' }}
                 href="/CV_Marcelino_M_Turangan.pdf"
                 download="CV_Marcelino_M_Turangan.pdf"
                 className={`${btnSecondaryClass} justify-between`}
@@ -1831,7 +1891,7 @@ export default function Home() {
           <motion.footer
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: false, amount: 'some' }}
             transition={{ duration: 0.6, ease: CARD_EASE }}
             className="pt-8 border-t border-p-text/10 flex flex-col sm:flex-row items-center justify-between text-[13px] text-p-text/70 gap-4"
           >
