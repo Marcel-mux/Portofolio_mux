@@ -1066,26 +1066,26 @@ export default function Home() {
 
             {/* Project Rows — cards glide in from alternating sides with soft blur once on scroll */}
             <div className="space-y-6">
-              <AnimatePresence mode="popLayout" initial={false}>
+              <AnimatePresence mode="popLayout">
                 {filteredProjects.map((project, idx) => {
-                  const fromX = idx % 2 === 0 ? -44 : 44;
+                  const fromX = idx % 2 === 0 ? -52 : 52;
                   return (
                   <motion.article
                     key={project.id}
                     layout
-                    initial={{ opacity: 0, x: fromX, filter: 'blur(8px)', scale: 0.97 }}
+                    initial={{ opacity: 0, x: fromX, filter: 'blur(10px)', scale: 0.96 }}
                     whileInView={{
                       opacity: 1,
                       x: 0,
                       filter: 'blur(0px)',
                       scale: 1,
-                      transition: { duration: 0.72, ease: CARD_EASE },
+                      transition: { duration: 0.8, ease: CARD_EASE },
                     }}
                     viewport={{ once: true, amount: 0.08 }}
                     exit={{
                       opacity: 0,
                       x: fromX / 2,
-                      filter: 'blur(6px)',
+                      filter: 'blur(8px)',
                       scale: 0.98,
                       transition: { duration: 0.28, ease: CARD_EASE },
                     }}
