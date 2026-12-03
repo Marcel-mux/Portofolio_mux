@@ -9,28 +9,12 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        dark: {
-          bg: '#08090a',
-          panel: '#0e0f11',
-          surface: '#141619',
-          elevated: '#1b1d21',
-          border: 'rgba(255, 255, 255, 0.08)',
-          text: '#f5f6f8',
-          muted: '#8b909a',
-        },
-        light: {
-          bg: '#ffffff',
-          panel: '#fafafa',
-          surface: '#f4f5f7',
-          elevated: '#eaecef',
-          border: 'rgba(0, 0, 0, 0.08)',
-          text: '#111214',
-          muted: '#525866',
-        },
-        brand: {
-          blue: '#0066ff',
-          glow: '#2585ff',
-          hover: '#0052cc',
+        p: {
+          bg: 'rgb(var(--p-bg-rgb) / <alpha-value>)',
+          text: 'rgb(var(--p-text-rgb) / <alpha-value>)',
+          accent: 'rgb(var(--p-accent-rgb) / <alpha-value>)',
+          'btn-bg': 'rgb(var(--p-btn-bg-rgb) / <alpha-value>)',
+          'btn-ink': 'rgb(var(--p-btn-ink-rgb) / <alpha-value>)',
         },
       },
       fontFamily: {

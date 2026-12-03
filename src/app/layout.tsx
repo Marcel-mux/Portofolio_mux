@@ -65,10 +65,20 @@ const themeInitScript = `
     document.documentElement.classList.toggle('light', !isDark);
     var pal = localStorage.getItem('portfolio-palette');
     var allowed = ['lime','blush','lagoon','neon','ember','horizon','ultraviolet'];
-    if (pal && allowed.indexOf(pal) !== -1) {
-      document.documentElement.setAttribute('data-palette', pal);
-    } else {
-      document.documentElement.setAttribute('data-palette', 'lime');
+    var activePal = pal && allowed.indexOf(pal) !== -1 ? pal : 'lime';
+    document.documentElement.setAttribute('data-palette', activePal);
+    var bgMap = {
+      lime: ['#f6ffd9', '#0b0b0b'],
+      blush: ['#f3f6fc', '#0b0e1e'],
+      lagoon: ['#ebfafd', '#03061a'],
+      neon: ['#f6f4ff', '#0a0a12'],
+      ember: ['#fde9d6', '#140404'],
+      horizon: ['#fbf3e8', '#0a0d14'],
+      ultraviolet: ['#faf2ff', '#100224']
+    };
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta && bgMap[activePal]) {
+      themeMeta.setAttribute('content', bgMap[activePal][isDark ? 1 : 0]);
     }
   } catch (e) {}
 })();
@@ -83,13 +93,13 @@ export default function RootLayout({
     <html lang="id" data-type="software" className="scroll-smooth" suppressHydrationWarning>
       <head>
         <meta name="color-scheme" content="light dark" />
-        <meta name="theme-color" content="#0B0B0B" />
+        <meta name="theme-color" content="#0b0b0b" />
         <meta name="page-type" content="software" />
         <meta name="site-kind" content="software" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body
-        className={`${spaceGrotesk.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable} font-sans text-base min-h-screen selection:bg-[var(--p-accent)]/30`}
+        className={`${spaceGrotesk.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable} font-sans text-base min-h-screen selection:bg-p-accent/30`}
       >
         {children}
       </body>
