@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import Image from 'next/image';
-import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
+import { AnimatePresence, motion, MotionConfig, useScroll, useSpring } from 'framer-motion';
 import {
   Sun,
   Moon,
@@ -346,6 +346,22 @@ export default function Home() {
   const dialogContentRef = useRef<HTMLDivElement | null>(null);
   const pressedOutsideRef = useRef(false);
 
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
+  useEffect(() => {
+    const handlePointerMove = (e: PointerEvent) => {
+      document.documentElement.style.setProperty('--mx', `${e.clientX}px`);
+      document.documentElement.style.setProperty('--my', `${e.clientY}px`);
+    };
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    return () => window.removeEventListener('pointermove', handlePointerMove);
+  }, []);
+
   useEffect(() => {
     applySchemeToDom(getStoredOverride(), resolvedTheme);
   }, [resolvedTheme]);
@@ -483,8 +499,17 @@ export default function Home() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen overflow-x-clip text-[#0B0B0B] dark:text-[#F6FFD9] transition-colors duration-200">
-        {/* 4-Stop Lime Marble + Dither Ambient Backdrop */}
-        <div className="fixed inset-0 -z-20 lime-marble-bg pointer-events-none" aria-hidden="true" />
+        {/* 4-Stop Lime Marble + Floating Orbs + Cursor Spotlight + Dither Ambient Backdrop */}
+        <div className="fixed inset-0 -z-30 lime-marble-bg pointer-events-none" aria-hidden="true" />
+        <div
+          className="fixed -top-24 -right-24 w-[480px] h-[480px] rounded-full bg-[#C9F31D]/20 dark:bg-[#C9F31D]/15 blur-[110px] marble-orb-a -z-20 pointer-events-none"
+          aria-hidden="true"
+        />
+        <div
+          className="fixed bottom-[-120px] -left-24 w-[460px] h-[460px] rounded-full bg-[#1C2A06]/15 dark:bg-[#1C2A06]/55 blur-[110px] marble-orb-b -z-20 pointer-events-none"
+          aria-hidden="true"
+        />
+        <div className="fixed inset-0 -z-20 cursor-spotlight pointer-events-none" aria-hidden="true" />
         <div className="fixed inset-0 -z-10 lime-dither-overlay pointer-events-none" aria-hidden="true" />
 
         <a
@@ -494,8 +519,13 @@ export default function Home() {
           {t.hero.skipToContent}
         </a>
 
-        {/* Frosted Glass Navbar */}
+        {/* Frosted Glass Navbar + Scroll Progress Neon Hairline */}
         <header className="sticky top-0 z-50 bg-[#F6FFD9]/75 dark:bg-[#0B0B0B]/75 backdrop-blur-xl border-b border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.1]">
+          <motion.div
+            style={{ scaleX: smoothProgress }}
+            className="absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-[#4a6400] dark:bg-[#C9F31D] pointer-events-none"
+            aria-hidden="true"
+          />
           <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <a href="#" className="flex items-center gap-3 min-w-0 group">
               <BrandMark className="w-9 h-9 shrink-0 transition-transform duration-150 group-hover:scale-[1.03]" />
@@ -571,15 +601,28 @@ export default function Home() {
 
         {/* Main Content */}
         <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 lg:pt-12 pb-16 sm:pb-20">
-          {/* Hero Section — rendered immediately at opacity 1 on SSR/first-paint */}
+          {/* Hero Section */}
           <section className="mb-16 sm:mb-20">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[12.5px] sm:text-[13px] font-mono bg-[#1C2A06]/[0.06] dark:bg-[#F6FFD9]/[0.06] backdrop-blur-md border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.14] text-[#0B0B0B]/85 dark:text-[#F6FFD9]/85 mb-5 sm:mb-6">
-              <span className="w-2 h-2 rounded-full bg-[#4a6400] dark:bg-[#C9F31D] shrink-0" aria-hidden="true" />
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[12.5px] sm:text-[13px] font-mono bg-[#1C2A06]/[0.06] dark:bg-[#F6FFD9]/[0.06] backdrop-blur-md border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.14] text-[#0B0B0B]/85 dark:text-[#F6FFD9]/85 mb-5 sm:mb-6"
+            >
+              <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4a6400] dark:bg-[#C9F31D] opacity-60" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#4a6400] dark:bg-[#C9F31D]" />
+              </span>
               <span>{t.hero.badge}</span>
-            </div>
+            </motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-7 lg:gap-10 items-center mb-8 sm:mb-10">
-              <div className="md:col-span-8">
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.42, delay: 0.06 }}
+                className="md:col-span-8"
+              >
                 <h1
                   id="main-content"
                   tabIndex={-1}
@@ -653,19 +696,30 @@ export default function Home() {
                     <ArrowUpRight size={13} className="opacity-60" aria-hidden="true" />
                   </a>
                 </div>
-              </div>
+              </motion.div>
 
-              {/* Profile Photo */}
-              <div className="md:col-span-4 relative aspect-[9/10] max-w-[270px] md:max-w-[320px] w-full mx-auto md:ml-auto md:mr-0 rounded-xl overflow-hidden border border-[#1C2A06]/[0.18] dark:border-[#C9F31D]/[0.25] bg-[#0B0B0B] shadow-lg group">
-                <Image
-                  src="/projects/profile.jpg"
-                  alt="Marcelino M. Turangan"
-                  fill
-                  sizes="(max-width: 768px) 270px, 320px"
-                  priority
-                  className="object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+              {/* Profile Photo with subtle ambient lime aura */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.48, delay: 0.12 }}
+                className="md:col-span-4 relative max-w-[270px] md:max-w-[320px] w-full mx-auto md:ml-auto md:mr-0 group"
+              >
+                <div
+                  className="absolute -inset-2 rounded-2xl bg-gradient-to-tr from-[#C9F31D]/30 via-[#1C2A06]/25 to-transparent blur-xl opacity-70 group-hover:opacity-100 transition-opacity duration-500 -z-10"
+                  aria-hidden="true"
                 />
-              </div>
+                <div className="relative aspect-[9/10] w-full rounded-xl overflow-hidden border border-[#1C2A06]/[0.18] dark:border-[#C9F31D]/[0.25] bg-[#0B0B0B] shadow-lg">
+                  <Image
+                    src="/projects/profile.jpg"
+                    alt="Marcelino M. Turangan"
+                    fill
+                    sizes="(max-width: 768px) 270px, 320px"
+                    priority
+                    className="object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+                  />
+                </div>
+              </motion.div>
             </div>
 
             {/* Single-line Hairline Metadata Strip */}
@@ -708,21 +762,32 @@ export default function Home() {
                     { key: 'web', label: t.projects.tabs.web },
                     { key: 'linux', label: t.projects.tabs.linux },
                   ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    aria-pressed={activeTab === tab.key}
-                    onClick={() => setActiveTab(tab.key)}
-                    className={`min-h-[38px] px-3 py-1.5 rounded-md transition-all duration-150 active:scale-[0.985] text-[13px] font-mono whitespace-nowrap ${
-                      activeTab === tab.key
-                        ? 'bg-[#1C2A06] text-[#F6FFD9] dark:bg-[#C9F31D] dark:text-[#0B0B0B] font-semibold shadow-sm'
-                        : 'text-[#1C2A06]/75 dark:text-[#F6FFD9]/75 hover:text-[#0B0B0B] dark:hover:text-[#F6FFD9]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+                ).map((tab) => {
+                  const isSelected = activeTab === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setActiveTab(tab.key)}
+                      className={`relative min-h-[38px] px-3 py-1.5 rounded-md transition-colors duration-150 active:scale-[0.985] text-[13px] font-mono whitespace-nowrap ${
+                        isSelected
+                          ? 'text-[#F6FFD9] dark:text-[#0B0B0B] font-semibold'
+                          : 'text-[#1C2A06]/75 dark:text-[#F6FFD9]/75 hover:text-[#0B0B0B] dark:hover:text-[#F6FFD9]'
+                      }`}
+                    >
+                      {isSelected && (
+                        <motion.span
+                          layoutId="project-filter-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-md bg-[#1C2A06] dark:bg-[#C9F31D] shadow-sm -z-10"
+                          aria-hidden="true"
+                        />
+                      )}
+                      {tab.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -733,11 +798,12 @@ export default function Home() {
                   <motion.article
                     key={project.id}
                     layout
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.99 }}
-                    transition={{ duration: 0.22 }}
-                    className="glass-card rounded-xl p-4 sm:p-6 lg:p-7 border border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.11] hover:border-[#1C2A06]/30 dark:hover:border-[#C9F31D]/35 transition-all duration-200 hover:-translate-y-0.5 group"
+                    initial={{ opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.12 }}
+                    exit={{ opacity: 0, scale: 0.985 }}
+                    transition={{ duration: 0.28 }}
+                    className="glass-card glass-sheen rounded-xl p-4 sm:p-6 lg:p-7 border border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.11] hover:border-[#1C2A06]/35 dark:hover:border-[#C9F31D]/40 transition-all duration-200 hover:-translate-y-1 group"
                   >
                     {/* Mobile Header (shown above media on < lg so user sees title immediately) */}
                     <div className="lg:hidden mb-4">
@@ -833,7 +899,13 @@ export default function Home() {
             </div>
 
             {/* Unified Ops Console Panel */}
-            <div className="glass-card rounded-xl border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.12] overflow-hidden">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.35 }}
+              className="glass-card rounded-xl border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.12] overflow-hidden"
+            >
               {/* Top Console Status Bar */}
               <div className="px-4 sm:px-5 py-3 border-b border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.08] bg-[#1C2A06]/[0.04] dark:bg-[#F6FFD9]/[0.03] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 text-[13px] font-mono">
@@ -868,13 +940,21 @@ export default function Home() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setInfraTab(tab.key)}
-                      className={`min-h-[44px] px-3 sm:px-3.5 py-2.5 text-[13px] font-mono whitespace-nowrap border-b-2 transition-colors ${
+                      className={`relative min-h-[44px] px-3 sm:px-3.5 py-2.5 text-[13px] font-mono whitespace-nowrap transition-colors ${
                         active
-                          ? 'border-[#4a6400] dark:border-[#C9F31D] text-[#0B0B0B] dark:text-[#C9F31D] font-semibold'
-                          : 'border-transparent text-[#1C2A06]/65 dark:text-[#F6FFD9]/60 hover:text-[#0B0B0B] dark:hover:text-[#F6FFD9]'
+                          ? 'text-[#0B0B0B] dark:text-[#C9F31D] font-semibold'
+                          : 'text-[#1C2A06]/65 dark:text-[#F6FFD9]/60 hover:text-[#0B0B0B] dark:hover:text-[#F6FFD9]'
                       }`}
                     >
                       {tab.label}
+                      {active && (
+                        <motion.span
+                          layoutId="infra-tab-underline"
+                          transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                          className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#4a6400] dark:bg-[#C9F31D]"
+                          aria-hidden="true"
+                        />
+                      )}
                     </button>
                   );
                 })}
@@ -1155,7 +1235,7 @@ export default function Home() {
                   </div>
                 )}
               </div>
-            </div>
+            </motion.div>
           </section>
 
           {/* 03 / Background & Core Stack Matrix */}
@@ -1193,7 +1273,7 @@ export default function Home() {
 
               {/* Education & ATS CV Sidebar */}
               <div className="lg:col-span-4">
-                <div className="glass-card rounded-xl border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.12] p-6 flex flex-col justify-between gap-5">
+                <div className="glass-card glass-sheen rounded-xl border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.12] p-6 flex flex-col justify-between gap-5">
                   <div>
                     <div className="text-[12.5px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] mb-1.5">
                       {t.experience.educationTitle}
