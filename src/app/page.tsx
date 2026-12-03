@@ -16,6 +16,7 @@ import {
   Download,
   AtSign,
   Globe,
+  Palette,
   X,
   ZoomIn,
 } from 'lucide-react';
@@ -35,13 +36,62 @@ import {
 } from '../data/translations';
 
 type Scheme = 'dark' | 'light';
+type PaletteKey = 'lime' | 'blush' | 'lagoon' | 'neon' | 'ember' | 'horizon' | 'ultraviolet';
 type CronFilterKey = 'all' | 'active' | 'agent' | 'paused';
 type SectionId = 'projects' | 'infra' | 'background' | 'contact';
 
+const PALETTES: {
+  id: PaletteKey;
+  name: string;
+  tag: string;
+  stops: [string, string, string, string];
+}[] = [
+  { id: 'lime', name: 'Lime', tag: 'Marble', stops: ['#0B0B0B', '#1C2A06', '#C9F31D', '#F6FFD9'] },
+  { id: 'blush', name: 'Blush', tag: 'Grain', stops: ['#4250D8', '#4096E4', '#CDD7E0', '#FDA5F0'] },
+  { id: 'lagoon', name: 'Lagoon', tag: 'Marble', stops: ['#03045E', '#0077B6', '#00B4D8', '#CAF0F8'] },
+  { id: 'neon', name: 'Neon', tag: 'Mesh', stops: ['#0A0A12', '#7C3AED', '#EC4899', '#22D3EE'] },
+  { id: 'ember', name: 'Ember', tag: 'Liquid', stops: ['#5A0104', '#FE0102', '#FD9503', '#FDE9D6'] },
+  { id: 'horizon', name: 'Horizon', tag: 'Liquid', stops: ['#0A0D14', '#0C3A78', '#2F8FD8', '#EFC794'] },
+  { id: 'ultraviolet', name: 'Ultraviolet', tag: 'Liquid', stops: ['#1C023E', '#6307AD', '#8327EA', '#E551C2'] },
+];
+
 const THEME_EVENT = 'portfolio-theme-change';
 const LANG_EVENT = 'portfolio-lang-change';
+const PALETTE_EVENT = 'portfolio-palette-change';
 let memorySchemeOverride: Scheme | null | undefined = undefined;
 let memoryLangOverride: Lang | null = null;
+let memoryPaletteOverride: PaletteKey | null = null;
+
+function isValidPalette(v: string | null): v is PaletteKey {
+  return PALETTES.some((p) => p.id === v);
+}
+
+function getStoredPalette(): PaletteKey {
+  if (memoryPaletteOverride) return memoryPaletteOverride;
+  if (typeof window === 'undefined') return 'lime';
+  try {
+    const val = localStorage.getItem('portfolio-palette');
+    return isValidPalette(val) ? val : 'lime';
+  } catch {
+    return 'lime';
+  }
+}
+
+function subscribePalette(onStoreChange: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const handleStorage = (e: StorageEvent) => {
+    if (e.key === null || e.key === 'portfolio-palette') {
+      memoryPaletteOverride = null;
+      onStoreChange();
+    }
+  };
+  window.addEventListener('storage', handleStorage);
+  window.addEventListener(PALETTE_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener('storage', handleStorage);
+    window.removeEventListener(PALETTE_EVENT, onStoreChange);
+  };
+}
 
 function getStoredOverride(): Scheme | null {
   try {
@@ -212,7 +262,7 @@ function BrandMark({ className }: { className?: string }) {
         cx="53"
         cy="21"
         r="3.7"
-        className="fill-[#4a6400] dark:fill-[#C9F31D]"
+        style={{ fill: 'var(--p-accent)' }}
       />
     </svg>
   );
@@ -375,6 +425,9 @@ export default function Home() {
     getThemeServerSnapshot
   );
   const lang = useSyncExternalStore(subscribeLang, getLangSnapshot, getLangServerSnapshot);
+  const palette = useSyncExternalStore<PaletteKey>(subscribePalette, getStoredPalette, () => 'lime');
+  const [paletteMenuOpen, setPaletteMenuOpen] = useState(false);
+  const paletteMenuRef = useRef<HTMLDivElement | null>(null);
   const [activeTab, setActiveTab] = useState<TabKey>('all');
   const [infraTab, setInfraTab] = useState<InfraTabKey>('fleet');
   const [cronFilter, setCronFilter] = useState<CronFilterKey>('all');
@@ -523,11 +576,45 @@ export default function Home() {
     return true;
   });
 
+  useEffect(() => {
+    document.documentElement.setAttribute('data-palette', palette);
+  }, [palette]);
+
+  useEffect(() => {
+    if (!paletteMenuOpen) return;
+    const handleOutside = (e: PointerEvent) => {
+      if (paletteMenuRef.current && !paletteMenuRef.current.contains(e.target as Node)) {
+        setPaletteMenuOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPaletteMenuOpen(false);
+    };
+    window.addEventListener('pointerdown', handleOutside);
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      window.removeEventListener('pointerdown', handleOutside);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [paletteMenuOpen]);
+
+  const selectPalette = (next: PaletteKey) => {
+    memoryPaletteOverride = next;
+    try {
+      localStorage.setItem('portfolio-palette', next);
+    } catch {}
+    document.documentElement.setAttribute('data-palette', next);
+    window.dispatchEvent(new Event(PALETTE_EVENT));
+    setPaletteMenuOpen(false);
+  };
+
+  const activePaletteObj = PALETTES.find((p) => p.id === palette) ?? PALETTES[0];
+
   const btnPrimaryClass =
-    'inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#1C2A06] text-[#F6FFD9] hover:bg-[#2a3e0a] dark:bg-[#C9F31D] dark:text-[#0B0B0B] dark:hover:bg-[#d8fa48] transition-all duration-150 hover:-translate-y-px active:translate-y-px active:scale-[0.985] shadow-sm';
+    'inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold bg-[var(--p-btn-bg)] text-[var(--p-btn-ink)] hover:opacity-90 transition-all duration-150 hover:-translate-y-px active:translate-y-px active:scale-[0.985] shadow-sm';
 
   const btnSecondaryClass =
-    'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-medium bg-[#1C2A06]/[0.06] dark:bg-[#F6FFD9]/[0.06] backdrop-blur-md border border-[#1C2A06]/[0.16] dark:border-[#F6FFD9]/[0.14] text-[#0B0B0B] dark:text-[#F6FFD9] hover:border-[#1C2A06]/35 dark:hover:border-[#C9F31D]/45 hover:bg-[#1C2A06]/[0.1] dark:hover:bg-[#F6FFD9]/[0.1] transition-all duration-150 hover:-translate-y-px active:translate-y-px active:scale-[0.985]';
+    'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-medium bg-black/[0.05] dark:bg-white/[0.06] backdrop-blur-md border border-black/[0.14] dark:border-white/[0.14] text-[var(--p-text)] hover:border-[var(--p-accent)] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] transition-all duration-150 hover:-translate-y-px active:translate-y-px active:scale-[0.985]';
 
   const navItems: { id: SectionId; href: string; label: string }[] = [
     { id: 'projects', href: '#projects', label: t.nav.projects },
@@ -538,15 +625,15 @@ export default function Home() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen overflow-x-clip text-[#0B0B0B] dark:text-[#F6FFD9] transition-colors duration-200">
-        {/* 4-Stop Lime Marble + Floating Orbs + Cursor Spotlight + Dither Ambient Backdrop */}
+      <div className="relative min-h-screen overflow-x-clip text-[var(--p-text)] transition-colors duration-200">
+        {/* Dynamic 4-Stop Marble + Floating Orbs + Cursor Spotlight + Dither Ambient Backdrop */}
         <div className="fixed inset-0 -z-30 lime-marble-bg pointer-events-none" aria-hidden="true" />
         <div
-          className="fixed -top-24 -right-24 w-[480px] h-[480px] rounded-full bg-[#C9F31D]/20 dark:bg-[#C9F31D]/15 blur-[110px] marble-orb-a -z-20 pointer-events-none"
+          className="fixed -top-24 -right-24 w-[480px] h-[480px] rounded-full blur-[110px] marble-orb-a -z-20 pointer-events-none"
           aria-hidden="true"
         />
         <div
-          className="fixed bottom-[-120px] -left-24 w-[460px] h-[460px] rounded-full bg-[#1C2A06]/15 dark:bg-[#1C2A06]/55 blur-[110px] marble-orb-b -z-20 pointer-events-none"
+          className="fixed bottom-[-120px] -left-24 w-[460px] h-[460px] rounded-full blur-[110px] marble-orb-b -z-20 pointer-events-none"
           aria-hidden="true"
         />
         <div className="fixed inset-0 -z-20 cursor-spotlight pointer-events-none" aria-hidden="true" />
@@ -554,33 +641,33 @@ export default function Home() {
 
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#1C2A06] focus:text-[#F6FFD9] dark:focus:bg-[#C9F31D] dark:focus:text-[#0B0B0B] focus:text-sm focus:font-semibold focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[var(--p-btn-bg)] focus:text-[var(--p-btn-ink)] focus:text-sm focus:font-semibold focus:shadow-lg"
         >
           {t.hero.skipToContent}
         </a>
 
         {/* Frosted Glass Navbar + Scroll Progress Neon Hairline */}
-        <header className="sticky top-0 z-50 bg-[#F6FFD9]/75 dark:bg-[#0B0B0B]/75 backdrop-blur-xl border-b border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.1]">
+        <header className="glass-nav sticky top-0 z-50 border-b">
           <motion.div
             style={{ scaleX: smoothProgress }}
-            className="absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-[#4a6400] dark:bg-[#C9F31D] pointer-events-none"
+            className="absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-[var(--p-accent)] pointer-events-none"
             aria-hidden="true"
           />
           <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <a href="#" className="flex items-center gap-3 min-w-0 group">
               <BrandMark className="w-9 h-9 shrink-0 transition-transform duration-150 group-hover:scale-[1.03]" />
               <div className="min-w-0">
-                <span className="font-display font-semibold text-sm tracking-tight block truncate text-[#0B0B0B] dark:text-[#F6FFD9] group-hover:text-[#4a6400] dark:group-hover:text-[#C9F31D] transition-colors">
+                <span className="font-display font-semibold text-sm tracking-tight block truncate text-[var(--p-text)] group-hover:text-[var(--p-accent)] transition-colors">
                   Marcelino M. Turangan
                 </span>
-                <span className="text-[12.5px] sm:text-[13px] text-[#1C2A06]/65 dark:text-[#F6FFD9]/60 font-mono block -mt-0.5 truncate">
+                <span className="text-[12.5px] sm:text-[13px] opacity-65 font-mono block -mt-0.5 truncate">
                   <span className="sm:hidden">{t.hero.locationShort}</span>
                   <span className="hidden sm:inline">{t.hero.location}</span>
                 </span>
               </div>
             </a>
 
-            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <nav aria-label="Primary" className="hidden md:flex items-center gap-5 text-sm font-medium">
                 {navItems.map((item) => {
                   const isActive = activeSection === item.id;
@@ -590,8 +677,8 @@ export default function Home() {
                       href={item.href}
                       className={`transition-colors underline-offset-[6px] hover:underline ${
                         isActive
-                          ? 'text-[#4a6400] dark:text-[#C9F31D] font-semibold underline decoration-2'
-                          : 'text-[#0B0B0B]/70 dark:text-[#F6FFD9]/75 hover:text-[#0B0B0B] dark:hover:text-[#F6FFD9]'
+                          ? 'text-[var(--p-accent)] font-semibold underline decoration-2'
+                          : 'opacity-75 hover:opacity-100'
                       }`}
                     >
                       {item.label}
@@ -601,16 +688,94 @@ export default function Home() {
               </nav>
 
               <span
-                className="hidden md:block w-px h-4 bg-[#1C2A06]/[0.15] dark:bg-[#F6FFD9]/[0.15] mx-1.5"
+                className="hidden md:block w-px h-4 bg-black/[0.15] dark:bg-white/[0.15] mx-1.5"
                 aria-hidden="true"
               />
+
+              {/* 7-Palette Folder Paper Theme Picker */}
+              <div ref={paletteMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setPaletteMenuOpen((v) => !v)}
+                  aria-expanded={paletteMenuOpen}
+                  aria-haspopup="menu"
+                  aria-label="Pilih tema warna"
+                  title={`Theme: ${activePaletteObj.name}`}
+                  className="min-h-[40px] px-2.5 py-1.5 rounded-md bg-black/[0.05] dark:bg-white/[0.06] border border-black/[0.14] dark:border-white/[0.14] text-[13px] font-mono font-medium hover:border-[var(--p-accent)] transition-all duration-150 active:scale-[0.985] inline-flex items-center gap-1.5"
+                >
+                  <Palette size={14} aria-hidden="true" />
+                  <span
+                    className="w-2.5 h-2.5 rounded-full border border-black/20 dark:border-white/30 shrink-0"
+                    style={{ background: activePaletteObj.stops[2] }}
+                    aria-hidden="true"
+                  />
+                  <span className="hidden lg:inline">{activePaletteObj.name}</span>
+                </button>
+
+                <AnimatePresence>
+                  {paletteMenuOpen && (
+                    <motion.div
+                      role="menu"
+                      aria-label="Color theme presets"
+                      initial={{ opacity: 0, y: 8, scale: 0.96, filter: 'blur(8px)' }}
+                      animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                      exit={{ opacity: 0, y: 6, scale: 0.97, filter: 'blur(6px)' }}
+                      transition={{ duration: 0.2, ease: CARD_EASE }}
+                      className="glass-card absolute right-0 mt-2 w-60 rounded-xl border p-2 z-[70] shadow-2xl"
+                    >
+                      <div className="px-2 py-1.5 text-[11px] font-mono uppercase tracking-wider opacity-60 flex items-center justify-between">
+                        <span>Folder Papers</span>
+                        <span>{PALETTES.length} themes</span>
+                      </div>
+                      <div className="space-y-1">
+                        {PALETTES.map((p) => {
+                          const isSelected = palette === p.id;
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={isSelected}
+                              onClick={() => selectPalette(p.id)}
+                              className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition-colors ${
+                                isSelected
+                                  ? 'bg-black/[0.08] dark:bg-white/[0.12] font-semibold'
+                                  : 'hover:bg-black/[0.05] dark:hover:bg-white/[0.07]'
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <div className="text-[13px] font-display leading-tight flex items-center gap-1.5">
+                                  <span>{p.name}</span>
+                                  {isSelected && (
+                                    <Check size={13} className="text-[var(--p-accent)] shrink-0" aria-hidden="true" />
+                                  )}
+                                </div>
+                                <div className="text-[10.5px] font-mono opacity-55 uppercase">{p.tag}</div>
+                              </div>
+                              <div className="flex items-center gap-1 shrink-0" aria-hidden="true">
+                                {p.stops.map((hex) => (
+                                  <span
+                                    key={hex}
+                                    className="w-3.5 h-3.5 rounded-[4px] border border-black/15 dark:border-white/15"
+                                    style={{ backgroundColor: hex }}
+                                  />
+                                ))}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
               <button
                 type="button"
                 onClick={toggleLang}
                 title={t.nav.switchLang}
                 aria-label={t.nav.switchLang}
-                className="min-h-[40px] px-2.5 py-1.5 rounded-md bg-[#1C2A06]/[0.06] dark:bg-[#F6FFD9]/[0.06] border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.14] text-[13px] font-mono font-medium text-[#0B0B0B]/85 dark:text-[#F6FFD9]/85 hover:border-[#1C2A06]/30 dark:hover:border-[#C9F31D]/45 transition-all duration-150 active:scale-[0.985] inline-flex items-center gap-1.5"
+                className="min-h-[40px] px-2.5 py-1.5 rounded-md bg-black/[0.05] dark:bg-white/[0.06] border border-black/[0.14] dark:border-white/[0.14] text-[13px] font-mono font-medium hover:border-[var(--p-accent)] transition-all duration-150 active:scale-[0.985] inline-flex items-center gap-1.5"
               >
                 <Globe size={14} aria-hidden="true" />
                 <span>{lang === 'id' ? 'EN' : 'ID'}</span>
@@ -620,7 +785,7 @@ export default function Home() {
                 type="button"
                 onClick={toggleTheme}
                 aria-label={resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-                className="min-h-[40px] min-w-[40px] p-2 rounded-md bg-[#1C2A06]/[0.06] dark:bg-[#F6FFD9]/[0.06] border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.14] text-[#0B0B0B]/85 dark:text-[#F6FFD9]/85 hover:border-[#1C2A06]/30 dark:hover:border-[#C9F31D]/45 transition-all duration-150 active:scale-[0.985] inline-flex items-center justify-center"
+                className="min-h-[40px] min-w-[40px] p-2 rounded-md bg-black/[0.05] dark:bg-white/[0.06] border border-black/[0.14] dark:border-white/[0.14] hover:border-[var(--p-accent)] transition-all duration-150 active:scale-[0.985] inline-flex items-center justify-center"
               >
                 <Sun size={16} className="hidden dark:block" aria-hidden="true" />
                 <Moon size={16} className="block dark:hidden" aria-hidden="true" />
@@ -630,7 +795,7 @@ export default function Home() {
                 href="https://wa.me/628979360724?text=Halo%20Marcelino,%20saya%20tertarik%20dengan%20portofolio%20Anda"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[40px] text-sm font-semibold px-3.5 py-1.5 rounded-md bg-[#1C2A06] text-[#F6FFD9] dark:bg-[#C9F31D] dark:text-[#0B0B0B] hover:opacity-90 transition-all duration-150 hover:-translate-y-px active:translate-y-px active:scale-[0.985]"
+                className="hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[40px] text-sm font-semibold px-3.5 py-1.5 rounded-md bg-[var(--p-btn-bg)] text-[var(--p-btn-ink)] hover:opacity-90 transition-all duration-150 hover:-translate-y-px active:translate-y-px active:scale-[0.985]"
               >
                 <MessageSquare size={14} aria-hidden="true" />
                 <span>{t.nav.hireMe}</span>
@@ -647,11 +812,11 @@ export default function Home() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[12.5px] sm:text-[13px] font-mono bg-[#1C2A06]/[0.06] dark:bg-[#F6FFD9]/[0.06] backdrop-blur-md border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.14] text-[#0B0B0B]/85 dark:text-[#F6FFD9]/85 mb-5 sm:mb-6"
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[12.5px] sm:text-[13px] font-mono bg-black/[0.04] dark:bg-white/[0.05] backdrop-blur-md border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.14] text-[var(--p-text)]/85 mb-5 sm:mb-6"
             >
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4a6400] dark:bg-[#C9F31D] opacity-60" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#4a6400] dark:bg-[#C9F31D]" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--p-accent)] opacity-60" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--p-accent)]" />
               </span>
               <span>{t.hero.badge}</span>
             </motion.div>
@@ -664,7 +829,7 @@ export default function Home() {
                   className="font-display text-[32px] sm:text-5xl lg:text-[50px] font-semibold tracking-[-0.035em] leading-[1.1] mb-4 sm:mb-5"
                 >
                   <FadeWords text={t.hero.titlePart1} baseDelay={0.05} step={0.05} />{' '}
-                  <span className="text-[#1C2A06]/65 dark:text-[#F6FFD9]/70">
+                  <span className="text-[var(--p-text)]/65">
                     <FadeWords text={t.hero.titlePart2} baseDelay={0.22} step={0.05} />{' '}
                     <FadeWords
                       text={t.hero.titlePart3}
@@ -678,7 +843,7 @@ export default function Home() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.55, delay: 0.28, ease: CARD_EASE }}
-                  className="text-base sm:text-[17px] text-[#0B0B0B]/80 dark:text-[#F6FFD9]/80 leading-relaxed max-w-2xl mb-6"
+                  className="text-base sm:text-[17px] text-[var(--p-text)]/80 leading-relaxed max-w-2xl mb-6"
                 >
                   {t.hero.description}
                 </motion.p>
@@ -715,13 +880,13 @@ export default function Home() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.5, delay: 0.48, ease: CARD_EASE }}
-                  className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1 text-[13px] sm:text-sm font-mono text-[#1C2A06]/75 dark:text-[#F6FFD9]/75"
+                  className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1 text-[13px] sm:text-sm font-mono text-[var(--p-text)]/75"
                 >
                   <button
                     type="button"
                     onClick={copyEmail}
                     aria-label={t.contact.copyEmail}
-                    className="inline-flex items-center gap-1.5 min-h-[40px] hover:text-[#4a6400] dark:hover:text-[#C9F31D] hover:underline underline-offset-4 transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[40px] hover:text-[var(--p-accent)] hover:underline underline-offset-4 transition-colors"
                   >
                     {copiedEmail ? (
                       <Check size={14} className="text-emerald-600 dark:text-[#C9F31D]" aria-hidden="true" />
@@ -734,7 +899,7 @@ export default function Home() {
                     href="https://github.com/Marcel-mux"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 min-h-[40px] hover:text-[#4a6400] dark:hover:text-[#C9F31D] hover:underline underline-offset-4 transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[40px] hover:text-[var(--p-accent)] hover:underline underline-offset-4 transition-colors"
                   >
                     <Code2 size={14} aria-hidden="true" />
                     <span>{t.hero.github}</span>
@@ -744,7 +909,7 @@ export default function Home() {
                     href="https://www.threads.net/@marcelt_0"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 min-h-[40px] hover:text-[#4a6400] dark:hover:text-[#C9F31D] hover:underline underline-offset-4 transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[40px] hover:text-[var(--p-accent)] hover:underline underline-offset-4 transition-colors"
                   >
                     <AtSign size={14} aria-hidden="true" />
                     <span>{t.hero.threads}</span>
@@ -761,10 +926,10 @@ export default function Home() {
                 className="md:col-span-4 relative max-w-[270px] md:max-w-[320px] w-full mx-auto md:ml-auto md:mr-0 group"
               >
                 <div
-                  className="absolute -inset-2 rounded-2xl bg-gradient-to-tr from-[#C9F31D]/30 via-[#1C2A06]/25 to-transparent blur-xl opacity-70 group-hover:opacity-100 transition-opacity duration-500 -z-10"
+                  className="absolute -inset-2 rounded-2xl bg-gradient-to-tr from-[var(--p-accent)]/30 via-[var(--p-btn-bg)]/25 to-transparent blur-xl opacity-70 group-hover:opacity-100 transition-opacity duration-500 -z-10"
                   aria-hidden="true"
                 />
-                <div className="relative aspect-[9/10] w-full rounded-xl overflow-hidden border border-[#1C2A06]/[0.18] dark:border-[#C9F31D]/[0.25] bg-[#0B0B0B] shadow-lg">
+                <div className="relative aspect-[9/10] w-full rounded-xl overflow-hidden border border-[var(--p-accent)]/30 bg-[#0B0B0B] shadow-lg">
                   <Image
                     src="/projects/profile.jpg"
                     alt="Marcelino M. Turangan"
@@ -794,14 +959,14 @@ export default function Home() {
 
           {/* 01 / Projects Section */}
           <section id="projects" className="mb-20 sm:mb-24">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 pb-4 border-b border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.1]">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 pb-4 border-b border-black/[0.1] dark:border-white/[0.1]">
               <div>
                 <motion.span
                   initial={{ opacity: 0 }}
                   whileInView={{ opacity: 1 }}
                   viewport={{ once: true, amount: 0.5 }}
                   transition={{ duration: 0.45 }}
-                  className="text-[13px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] block mb-1.5"
+                  className="text-[13px] font-mono uppercase tracking-wider text-[var(--p-accent)] block mb-1.5"
                 >
                   {t.projects.sectionPre}
                 </motion.span>
@@ -814,7 +979,7 @@ export default function Home() {
               <div
                 role="group"
                 aria-label={t.projects.filterAria}
-                className="grid grid-cols-2 sm:inline-flex p-1 rounded-lg bg-[#1C2A06]/[0.05] dark:bg-[#F6FFD9]/[0.05] backdrop-blur-md border border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.12] text-[13px] font-medium w-full sm:w-auto gap-1"
+                className="grid grid-cols-2 sm:inline-flex p-1 rounded-lg bg-black/[0.04] dark:bg-white/[0.05] backdrop-blur-md border border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.12] text-[13px] font-medium w-full sm:w-auto gap-1"
               >
                 {(
                   [
@@ -833,15 +998,15 @@ export default function Home() {
                       onClick={() => setActiveTab(tab.key)}
                       className={`relative min-h-[38px] px-3 py-1.5 rounded-md transition-colors duration-150 active:scale-[0.985] text-[13px] font-mono whitespace-nowrap ${
                         isSelected
-                          ? 'text-[#F6FFD9] dark:text-[#0B0B0B] font-semibold'
-                          : 'text-[#1C2A06]/75 dark:text-[#F6FFD9]/75 hover:text-[#0B0B0B] dark:hover:text-[#F6FFD9]'
+                          ? 'text-[var(--p-btn-ink)] font-semibold'
+                          : 'text-[var(--p-text)]/75 hover:text-[var(--p-text)]'
                       }`}
                     >
                       {isSelected && (
                         <motion.span
                           layoutId="project-filter-pill"
                           transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                          className="absolute inset-0 rounded-md bg-[#1C2A06] dark:bg-[#C9F31D] shadow-sm -z-10"
+                          className="absolute inset-0 rounded-md bg-[var(--p-btn-bg)] shadow-sm -z-10"
                           aria-hidden="true"
                         />
                       )}
@@ -866,11 +1031,11 @@ export default function Home() {
                     viewport={{ once: true, amount: 0.12 }}
                     exit={{ opacity: 0, x: fromX / 2, filter: 'blur(10px)', scale: 0.98 }}
                     transition={{ duration: 0.6, ease: CARD_EASE }}
-                    className="glass-card glass-sheen rounded-xl p-4 sm:p-6 lg:p-7 border border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.11] hover:border-[#1C2A06]/35 dark:hover:border-[#C9F31D]/40 transition-all duration-200 hover:-translate-y-1 group"
+                    className="glass-card glass-sheen rounded-xl p-4 sm:p-6 lg:p-7 border border-black/[0.12] dark:border-white/[0.12] hover:border-[var(--p-accent)]/50 transition-all duration-200 hover:-translate-y-1 group"
                   >
                     {/* Mobile Header (shown above media on < lg so user sees title immediately) */}
                     <div className="lg:hidden mb-4">
-                      <div className="text-[12.5px] font-mono tracking-wide text-[#4a6400] dark:text-[#C9F31D] uppercase mb-1">
+                      <div className="text-[12.5px] font-mono tracking-wide text-[var(--p-accent)] uppercase mb-1">
                         {project.tag[lang]}
                       </div>
                       <h3 className="font-display text-xl font-semibold tracking-tight">
@@ -894,7 +1059,7 @@ export default function Home() {
                         className="w-full flex-1 min-w-0"
                       >
                         <div className="hidden lg:block">
-                          <div className="text-[13px] font-mono tracking-wide text-[#4a6400] dark:text-[#C9F31D] uppercase mb-1.5">
+                          <div className="text-[13px] font-mono tracking-wide text-[var(--p-accent)] uppercase mb-1.5">
                             {project.tag[lang]}
                           </div>
 
@@ -903,7 +1068,7 @@ export default function Home() {
                           </h3>
                         </div>
 
-                        <p className="text-base text-[#0B0B0B]/80 dark:text-[#F6FFD9]/80 leading-relaxed mb-4">
+                        <p className="text-base text-[var(--p-text)]/80 leading-relaxed mb-4">
                           {project.desc[lang]}
                         </p>
 
@@ -915,7 +1080,7 @@ export default function Home() {
                           {project.chips.map((chip) => (
                             <span
                               key={chip}
-                              className="text-[12.5px] font-mono px-2 py-0.5 rounded bg-[#1C2A06]/[0.05] dark:bg-[#F6FFD9]/[0.06] border border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.1] text-[#0B0B0B]/80 dark:text-[#F6FFD9]/80"
+                              className="text-[12.5px] font-mono px-2 py-0.5 rounded bg-black/[0.04] dark:bg-white/[0.05] border border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.1] text-[var(--p-text)]/80"
                             >
                               {chip}
                             </span>
@@ -962,7 +1127,7 @@ export default function Home() {
                 whileInView={{ opacity: 1 }}
                 viewport={{ once: true, amount: 0.5 }}
                 transition={{ duration: 0.45 }}
-                className="text-[13px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] block mb-1.5"
+                className="text-[13px] font-mono uppercase tracking-wider text-[var(--p-accent)] block mb-1.5"
               >
                 {t.infra.sectionPre}
               </motion.span>
@@ -974,7 +1139,7 @@ export default function Home() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.4 }}
                 transition={{ duration: 0.5, delay: 0.14, ease: CARD_EASE }}
-                className="text-base text-[#1C2A06]/80 dark:text-[#F6FFD9]/75 max-w-2xl leading-relaxed"
+                className="text-base text-[var(--p-text)]/75 max-w-2xl leading-relaxed"
               >
                 {t.infra.sectionDesc}
               </motion.p>
@@ -986,15 +1151,15 @@ export default function Home() {
               whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)', scale: 1 }}
               viewport={{ once: true, amount: 0.1 }}
               transition={{ duration: 0.62, ease: CARD_EASE }}
-              className="glass-card rounded-xl border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.12] overflow-hidden"
+              className="glass-card rounded-xl border border-black/[0.12] dark:border-white/[0.12] overflow-hidden"
             >
               {/* Top Console Status Bar */}
               <div className="px-4 sm:px-5 py-3 border-b border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.08] bg-[#1C2A06]/[0.04] dark:bg-[#F6FFD9]/[0.03] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 text-[13px] font-mono">
-                  <span className="w-2 h-2 rounded-full bg-[#4a6400] dark:bg-[#C9F31D] shrink-0" aria-hidden="true" />
-                  <span className="text-[#0B0B0B] dark:text-[#F6FFD9] font-medium">{t.infra.consoleHost}</span>
+                  <span className="w-2 h-2 rounded-full bg-[var(--p-accent)] shrink-0" aria-hidden="true" />
+                  <span className="text-[var(--p-text)] font-medium">{t.infra.consoleHost}</span>
                 </div>
-                <div className="text-[13px] font-mono text-[#1C2A06]/70 dark:text-[#F6FFD9]/65 tabular-nums">
+                <div className="text-[13px] font-mono text-[var(--p-text)]/70 tabular-nums">
                   {t.infra.consoleSummary}
                 </div>
               </div>
@@ -1024,8 +1189,8 @@ export default function Home() {
                       onClick={() => setInfraTab(tab.key)}
                       className={`relative min-h-[44px] px-3 sm:px-3.5 py-2.5 text-[13px] font-mono whitespace-nowrap transition-colors ${
                         active
-                          ? 'text-[#0B0B0B] dark:text-[#C9F31D] font-semibold'
-                          : 'text-[#1C2A06]/65 dark:text-[#F6FFD9]/60 hover:text-[#0B0B0B] dark:hover:text-[#F6FFD9]'
+                          ? 'text-[var(--p-accent)] font-semibold'
+                          : 'text-[var(--p-text)]/65 hover:text-[var(--p-text)]'
                       }`}
                     >
                       {tab.label}
@@ -1033,7 +1198,7 @@ export default function Home() {
                         <motion.span
                           layoutId="infra-tab-underline"
                           transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-                          className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#4a6400] dark:bg-[#C9F31D]"
+                          className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--p-accent)]"
                           aria-hidden="true"
                         />
                       )}
@@ -1093,7 +1258,7 @@ export default function Home() {
                                 node.statusType === 'online'
                                   ? 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25'
                                   : node.statusType === 'watchdog'
-                                    ? 'bg-[#C9F31D]/20 text-[#3c5200] dark:bg-[#C9F31D]/15 dark:text-[#C9F31D] border border-[#4a6400]/25 dark:border-[#C9F31D]/30'
+                                    ? 'bg-[var(--p-accent)]/15 text-[var(--p-accent)] border border-[var(--p-accent)]/30'
                                     : node.statusType === 'autowake'
                                       ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border border-amber-500/30'
                                       : 'bg-black/[0.05] dark:bg-white/[0.06] text-black/75 dark:text-white/70 border border-black/10 dark:border-white/15'
@@ -1104,7 +1269,7 @@ export default function Home() {
                                   node.statusType === 'online'
                                     ? 'bg-emerald-500'
                                     : node.statusType === 'watchdog'
-                                      ? 'bg-[#4a6400] dark:bg-[#C9F31D]'
+                                      ? 'bg-[var(--p-accent)]'
                                       : node.statusType === 'autowake'
                                         ? 'bg-amber-500'
                                         : 'bg-black/45 dark:bg-white/45'
@@ -1206,8 +1371,8 @@ export default function Home() {
                             onClick={() => setCronFilter(f.key)}
                             className={`min-h-[32px] px-2.5 py-1 rounded-md text-[12px] font-mono transition-colors ${
                               selected
-                                ? 'bg-[#1C2A06] text-[#F6FFD9] dark:bg-[#C9F31D] dark:text-[#0B0B0B] font-semibold'
-                                : 'bg-[#1C2A06]/[0.05] dark:bg-[#F6FFD9]/[0.06] text-[#1C2A06]/75 dark:text-[#F6FFD9]/75 hover:text-[#0B0B0B] dark:hover:text-[#F6FFD9] border border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.12]'
+                                ? 'bg-[var(--p-btn-bg)] text-[var(--p-btn-ink)] font-semibold'
+                                : 'bg-black/[0.04] dark:bg-white/[0.05] text-[var(--p-text)]/75 hover:text-[var(--p-text)] border border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.12]'
                             }`}
                           >
                             {f.label}
@@ -1288,10 +1453,10 @@ export default function Home() {
                   <div className="p-5 sm:p-6">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                       <div className="flex items-center gap-2">
-                        <Cpu size={16} className="text-[#4a6400] dark:text-[#C9F31D]" aria-hidden="true" />
+                        <Cpu size={16} className="text-[var(--p-accent)]" aria-hidden="true" />
                         <h3 className="text-base font-medium">{t.infra.aiGatewayTitle}</h3>
                       </div>
-                      <span className="text-[13px] font-mono text-[#1C2A06]/70 dark:text-[#F6FFD9]/65">
+                      <span className="text-[13px] font-mono text-[var(--p-text)]/70">
                         {t.infra.aiGatewayDesc}
                       </span>
                     </div>
@@ -1308,7 +1473,7 @@ export default function Home() {
                       ].map((textTag) => (
                         <span
                           key={textTag}
-                          className="text-[13px] font-mono px-2.5 py-1 rounded bg-[#1C2A06]/[0.05] dark:bg-[#F6FFD9]/[0.06] border border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.12] text-[#0B0B0B]/85 dark:text-[#F6FFD9]/85"
+                          className="text-[13px] font-mono px-2.5 py-1 rounded bg-black/[0.04] dark:bg-white/[0.05] border border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.12] text-[var(--p-text)]/85"
                         >
                           {textTag}
                         </span>
@@ -1322,13 +1487,13 @@ export default function Home() {
 
           {/* 03 / Background & Core Stack Matrix */}
           <section id="background" className="mb-16 sm:mb-20">
-            <div className="mb-8 pb-4 border-b border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.1]">
+            <div className="mb-8 pb-4 border-b border-black/[0.1] dark:border-white/[0.1]">
               <motion.span
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
                 viewport={{ once: true, amount: 0.5 }}
                 transition={{ duration: 0.45 }}
-                className="text-[13px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] block mb-1.5"
+                className="text-[13px] font-mono uppercase tracking-wider text-[var(--p-accent)] block mb-1.5"
               >
                 {t.experience.sectionPre}
               </motion.span>
@@ -1351,14 +1516,14 @@ export default function Home() {
                     >
                       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1">
                         <h3 className="font-display text-lg font-semibold tracking-tight">{exp.role}</h3>
-                        <span className="text-[13px] font-mono text-[#1C2A06]/70 dark:text-[#F6FFD9]/60">
+                        <span className="text-[13px] font-mono text-[var(--p-text)]/65">
                           {exp.period[lang]}
                         </span>
                       </div>
-                      <div className="text-[13px] font-mono text-[#1C2A06]/70 dark:text-[#F6FFD9]/60 mb-2.5">
+                      <div className="text-[13px] font-mono text-[var(--p-text)]/65 mb-2.5">
                         {exp.org}
                       </div>
-                      <p className="text-base text-[#0B0B0B]/80 dark:text-[#F6FFD9]/80 leading-relaxed">
+                      <p className="text-base text-[var(--p-text)]/80 leading-relaxed">
                         {exp.summary[lang]}
                       </p>
                     </motion.div>
@@ -1374,21 +1539,21 @@ export default function Home() {
                 transition={{ duration: 0.6, ease: CARD_EASE }}
                 className="lg:col-span-4"
               >
-                <div className="glass-card glass-sheen rounded-xl border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.12] p-6 flex flex-col justify-between gap-5">
+                <div className="glass-card glass-sheen rounded-xl border border-black/[0.12] dark:border-white/[0.12] p-6 flex flex-col justify-between gap-5">
                   <div>
-                    <div className="text-[12.5px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] mb-1.5">
+                    <div className="text-[12.5px] font-mono uppercase tracking-wider text-[var(--p-accent)] mb-1.5">
                       {t.experience.educationTitle}
                     </div>
-                    <div className="font-display text-lg font-semibold text-[#0B0B0B] dark:text-[#F6FFD9]">
+                    <div className="font-display text-lg font-semibold text-[var(--p-text)]">
                       {t.experience.school}
                     </div>
-                    <div className="text-sm text-[#1C2A06]/70 dark:text-[#F6FFD9]/65 mt-1">
+                    <div className="text-sm text-[var(--p-text)]/70 mt-1">
                       {t.experience.schoolDetail}
                     </div>
                   </div>
 
                   <div className="pt-4 border-t border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.1]">
-                    <div className="text-sm text-[#1C2A06]/75 dark:text-[#F6FFD9]/70 mb-3">{t.experience.cvPrompt}</div>
+                    <div className="text-sm text-[var(--p-text)]/70 mb-3">{t.experience.cvPrompt}</div>
                     <a
                       href="/CV_Marcelino_M_Turangan.pdf"
                       download="CV_Marcelino_M_Turangan.pdf"
@@ -1412,7 +1577,7 @@ export default function Home() {
               <h3 className="font-display text-lg sm:text-xl font-semibold tracking-tight mb-4">
                 {t.experience.stackTitle}
               </h3>
-              <div className="divide-y divide-[#1C2A06]/[0.08] dark:divide-[#F6FFD9]/[0.08] border-t border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.1]">
+              <div className="divide-y divide-[#1C2A06]/[0.08] dark:divide-[#F6FFD9]/[0.08] border-t border-black/[0.1] dark:border-white/[0.1]">
                 {stackRows.map((row) => (
                   <div
                     key={row.area.en}
@@ -1425,7 +1590,7 @@ export default function Home() {
                       {row.items.map((item) => (
                         <span
                           key={item}
-                          className="text-[13px] font-mono px-2.5 py-0.5 rounded bg-[#1C2A06]/[0.05] dark:bg-[#F6FFD9]/[0.06] border border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.1] text-[#0B0B0B]/85 dark:text-[#F6FFD9]/85"
+                          className="text-[13px] font-mono px-2.5 py-0.5 rounded bg-black/[0.04] dark:bg-white/[0.05] border border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.1] text-[var(--p-text)]/85"
                         >
                           {item}
                         </span>
@@ -1440,7 +1605,7 @@ export default function Home() {
           {/* 04 / Editorial Split Contact */}
           <section
             id="contact"
-            className="py-12 sm:py-14 border-t border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.1] grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+            className="py-12 sm:py-14 border-t border-black/[0.1] dark:border-white/[0.1] grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
           >
             <div className="lg:col-span-7">
               <motion.span
@@ -1448,7 +1613,7 @@ export default function Home() {
                 whileInView={{ opacity: 1 }}
                 viewport={{ once: true, amount: 0.5 }}
                 transition={{ duration: 0.45 }}
-                className="text-[13px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] block mb-2"
+                className="text-[13px] font-mono uppercase tracking-wider text-[var(--p-accent)] block mb-2"
               >
                 {t.contact.sectionPre}
               </motion.span>
@@ -1460,7 +1625,7 @@ export default function Home() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.4 }}
                 transition={{ duration: 0.5, delay: 0.14, ease: CARD_EASE }}
-                className="text-base text-[#0B0B0B]/80 dark:text-[#F6FFD9]/80 leading-relaxed max-w-xl"
+                className="text-base text-[var(--p-text)]/80 leading-relaxed max-w-xl"
               >
                 {t.contact.description}
               </motion.p>

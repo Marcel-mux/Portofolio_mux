@@ -63,6 +63,13 @@ const themeInitScript = `
     var isDark = valid ? valid === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.classList.toggle('light', !isDark);
+    var pal = localStorage.getItem('portfolio-palette');
+    var allowed = ['lime','blush','lagoon','neon','ember','horizon','ultraviolet'];
+    if (pal && allowed.indexOf(pal) !== -1) {
+      document.documentElement.setAttribute('data-palette', pal);
+    } else {
+      document.documentElement.setAttribute('data-palette', 'lime');
+    }
   } catch (e) {}
 })();
 `;
@@ -82,7 +89,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body
-        className={`${spaceGrotesk.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable} font-sans text-base bg-[#F6FFD9] text-[#0B0B0B] dark:bg-[#0B0B0B] dark:text-[#F6FFD9] min-h-screen selection:bg-[#C9F31D]/35`}
+        className={`${spaceGrotesk.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable} font-sans text-base min-h-screen selection:bg-[var(--p-accent)]/30`}
       >
         {children}
       </body>

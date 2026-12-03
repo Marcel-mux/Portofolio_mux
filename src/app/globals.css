@@ -4,6 +4,299 @@
 
 :root {
   color-scheme: light dark;
+  /* Default: Lime (Light) */
+  --p-bg: #f6ffd9;
+  --p-text: #0b0b0b;
+  --p-accent: #4a6400;
+  --p-btn-bg: #1c2a06;
+  --p-btn-ink: #f6ffd9;
+  --p-orb-a: rgba(201, 243, 29, 0.24);
+  --p-orb-b: rgba(28, 42, 6, 0.14);
+  --p-glass-bg: rgba(255, 255, 255, 0.62);
+  --p-glass-nav: rgba(246, 255, 217, 0.78);
+  --p-glass-border: rgba(28, 42, 6, 0.14);
+  --p-glass-hover: rgba(74, 100, 0, 0.36);
+  --p-sheen: rgba(201, 243, 29, 0.16);
+  --p-spotlight: radial-gradient(520px circle at var(--mx, 50vw) var(--my, 25vh), rgba(201, 243, 29, 0.16), transparent 65%);
+  --p-marble-bg:
+    radial-gradient(85% 55% at 88% 8%, rgba(201, 243, 29, 0.28) 0%, rgba(201, 243, 29, 0.08) 42%, transparent 72%),
+    radial-gradient(70% 50% at 10% 38%, rgba(28, 42, 6, 0.08) 0%, transparent 68%),
+    radial-gradient(65% 45% at 82% 78%, rgba(201, 243, 29, 0.18) 0%, transparent 70%),
+    linear-gradient(180deg, #f6ffd9 0%, #eff9cc 48%, #f6ffd9 100%);
+}
+
+html.dark {
+  /* Default: Lime (Dark) */
+  --p-bg: #0b0b0b;
+  --p-text: #f6ffd9;
+  --p-accent: #c9f31d;
+  --p-btn-bg: #c9f31d;
+  --p-btn-ink: #0b0b0b;
+  --p-orb-a: rgba(201, 243, 29, 0.15);
+  --p-orb-b: rgba(28, 42, 6, 0.55);
+  --p-glass-bg: rgba(17, 21, 12, 0.72);
+  --p-glass-nav: rgba(11, 11, 11, 0.76);
+  --p-glass-border: rgba(246, 255, 217, 0.12);
+  --p-glass-hover: rgba(201, 243, 29, 0.42);
+  --p-sheen: rgba(201, 243, 29, 0.13);
+  --p-spotlight: radial-gradient(560px circle at var(--mx, 50vw) var(--my, 25vh), rgba(201, 243, 29, 0.12), rgba(28, 42, 6, 0.16) 35%, transparent 68%);
+  --p-marble-bg:
+    radial-gradient(80% 50% at 86% 6%, rgba(201, 243, 29, 0.16) 0%, rgba(28, 42, 6, 0.42) 38%, transparent 72%),
+    radial-gradient(65% 45% at 12% 44%, rgba(28, 42, 6, 0.52) 0%, rgba(11, 11, 11, 0) 72%),
+    radial-gradient(70% 50% at 78% 84%, rgba(201, 243, 29, 0.11) 0%, rgba(28, 42, 6, 0.34) 40%, transparent 72%),
+    linear-gradient(180deg, #0b0b0b 0%, #0f1407 52%, #0b0b0b 100%);
+}
+
+/* ===== BLUSH (#4250D8 · #4096E4 · #CDD7E0 · #FDA5F0) ===== */
+html[data-palette="blush"] {
+  --p-bg: #f3f6fc;
+  --p-text: #121533;
+  --p-accent: #4250d8;
+  --p-btn-bg: #4250d8;
+  --p-btn-ink: #ffffff;
+  --p-orb-a: rgba(253, 165, 240, 0.35);
+  --p-orb-b: rgba(64, 150, 228, 0.25);
+  --p-glass-bg: rgba(255, 255, 255, 0.65);
+  --p-glass-nav: rgba(243, 246, 252, 0.78);
+  --p-glass-border: rgba(66, 80, 216, 0.16);
+  --p-glass-hover: rgba(66, 80, 216, 0.42);
+  --p-sheen: rgba(253, 165, 240, 0.22);
+  --p-spotlight: radial-gradient(520px circle at var(--mx, 50vw) var(--my, 25vh), rgba(253, 165, 240, 0.22), transparent 65%);
+  --p-marble-bg:
+    radial-gradient(82% 52% at 88% 8%, rgba(64, 150, 228, 0.24) 0%, transparent 70%),
+    radial-gradient(70% 50% at 10% 42%, rgba(253, 165, 240, 0.28) 0%, transparent 70%),
+    radial-gradient(70% 48% at 82% 84%, rgba(66, 80, 216, 0.16) 0%, transparent 70%),
+    linear-gradient(180deg, #eff4fc 0%, #f6effb 52%, #f3f6fc 100%);
+}
+html.dark[data-palette="blush"] {
+  --p-bg: #0b0e1e;
+  --p-text: #edf2f8;
+  --p-accent: #fda5f0;
+  --p-btn-bg: #fda5f0;
+  --p-btn-ink: #141229;
+  --p-orb-a: rgba(253, 165, 240, 0.18);
+  --p-orb-b: rgba(66, 80, 216, 0.38);
+  --p-glass-bg: rgba(18, 22, 46, 0.72);
+  --p-glass-nav: rgba(11, 14, 30, 0.78);
+  --p-glass-border: rgba(205, 215, 224, 0.14);
+  --p-glass-hover: rgba(253, 165, 240, 0.42);
+  --p-sheen: rgba(253, 165, 240, 0.14);
+  --p-spotlight: radial-gradient(560px circle at var(--mx, 50vw) var(--my, 25vh), rgba(64, 150, 228, 0.16), rgba(253, 165, 240, 0.1) 36%, transparent 68%);
+  --p-marble-bg:
+    radial-gradient(80% 52% at 85% 6%, rgba(64, 150, 228, 0.22) 0%, rgba(66, 80, 216, 0.26) 38%, transparent 72%),
+    radial-gradient(65% 45% at 12% 48%, rgba(253, 165, 240, 0.16) 0%, transparent 70%),
+    radial-gradient(70% 50% at 78% 84%, rgba(66, 80, 216, 0.24) 0%, transparent 72%),
+    linear-gradient(180deg, #0b0e1e 0%, #10142a 52%, #0b0e1e 100%);
+}
+
+/* ===== LAGOON (#03045E · #0077B6 · #00B4D8 · #CAF0F8) ===== */
+html[data-palette="lagoon"] {
+  --p-bg: #ebfafd;
+  --p-text: #03045e;
+  --p-accent: #0077b6;
+  --p-btn-bg: #03045e;
+  --p-btn-ink: #caf0f8;
+  --p-orb-a: rgba(0, 180, 216, 0.26);
+  --p-orb-b: rgba(0, 119, 182, 0.18);
+  --p-glass-bg: rgba(255, 255, 255, 0.66);
+  --p-glass-nav: rgba(235, 250, 253, 0.78);
+  --p-glass-border: rgba(3, 4, 94, 0.14);
+  --p-glass-hover: rgba(0, 119, 182, 0.42);
+  --p-sheen: rgba(0, 180, 216, 0.18);
+  --p-spotlight: radial-gradient(520px circle at var(--mx, 50vw) var(--my, 25vh), rgba(0, 180, 216, 0.2), transparent 65%);
+  --p-marble-bg:
+    radial-gradient(85% 55% at 88% 8%, rgba(0, 180, 216, 0.25) 0%, transparent 72%),
+    radial-gradient(70% 50% at 10% 40%, rgba(0, 119, 182, 0.14) 0%, transparent 68%),
+    radial-gradient(65% 45% at 82% 80%, rgba(202, 240, 248, 0.7) 0%, transparent 70%),
+    linear-gradient(180deg, #e6f9fd 0%, #d4f4fb 50%, #ebfafd 100%);
+}
+html.dark[data-palette="lagoon"] {
+  --p-bg: #03061a;
+  --p-text: #e4f8fc;
+  --p-accent: #00b4d8;
+  --p-btn-bg: #00b4d8;
+  --p-btn-ink: #03045e;
+  --p-orb-a: rgba(0, 180, 216, 0.2);
+  --p-orb-b: rgba(3, 4, 94, 0.65);
+  --p-glass-bg: rgba(6, 17, 46, 0.74);
+  --p-glass-nav: rgba(3, 6, 26, 0.8);
+  --p-glass-border: rgba(202, 240, 248, 0.14);
+  --p-glass-hover: rgba(0, 180, 216, 0.46);
+  --p-sheen: rgba(0, 180, 216, 0.15);
+  --p-spotlight: radial-gradient(560px circle at var(--mx, 50vw) var(--my, 25vh), rgba(0, 180, 216, 0.16), rgba(0, 119, 182, 0.16) 35%, transparent 68%);
+  --p-marble-bg:
+    radial-gradient(80% 50% at 86% 6%, rgba(0, 180, 216, 0.18) 0%, rgba(0, 119, 182, 0.34) 40%, transparent 72%),
+    radial-gradient(65% 45% at 12% 45%, rgba(3, 4, 94, 0.62) 0%, transparent 72%),
+    radial-gradient(70% 50% at 78% 84%, rgba(0, 180, 216, 0.14) 0%, rgba(0, 119, 182, 0.25) 40%, transparent 72%),
+    linear-gradient(180deg, #03061a 0%, #051133 52%, #03061a 100%);
+}
+
+/* ===== NEON (#0A0A12 · #7C3AED · #EC4899 · #22D3EE) ===== */
+html[data-palette="neon"] {
+  --p-bg: #f6f4ff;
+  --p-text: #0a0a12;
+  --p-accent: #7c3aed;
+  --p-btn-bg: #7c3aed;
+  --p-btn-ink: #ffffff;
+  --p-orb-a: rgba(236, 72, 153, 0.24);
+  --p-orb-b: rgba(34, 211, 238, 0.24);
+  --p-glass-bg: rgba(255, 255, 255, 0.66);
+  --p-glass-nav: rgba(246, 244, 255, 0.78);
+  --p-glass-border: rgba(124, 58, 237, 0.16);
+  --p-glass-hover: rgba(236, 72, 153, 0.42);
+  --p-sheen: rgba(34, 211, 238, 0.18);
+  --p-spotlight: radial-gradient(520px circle at var(--mx, 50vw) var(--my, 25vh), rgba(236, 72, 153, 0.16), transparent 65%);
+  --p-marble-bg:
+    radial-gradient(80% 52% at 88% 8%, rgba(236, 72, 153, 0.18) 0%, transparent 70%),
+    radial-gradient(70% 50% at 10% 40%, rgba(124, 58, 237, 0.16) 0%, transparent 70%),
+    radial-gradient(65% 45% at 80% 82%, rgba(34, 211, 238, 0.22) 0%, transparent 70%),
+    linear-gradient(180deg, #f7f4ff 0%, #f1f8fe 52%, #f6f4ff 100%);
+}
+html.dark[data-palette="neon"] {
+  --p-bg: #0a0a12;
+  --p-text: #f2f5ff;
+  --p-accent: #22d3ee;
+  --p-btn-bg: #22d3ee;
+  --p-btn-ink: #0a0a12;
+  --p-orb-a: rgba(236, 72, 153, 0.22);
+  --p-orb-b: rgba(124, 58, 237, 0.34);
+  --p-glass-bg: rgba(16, 15, 29, 0.74);
+  --p-glass-nav: rgba(10, 10, 18, 0.8);
+  --p-glass-border: rgba(242, 245, 255, 0.12);
+  --p-glass-hover: rgba(34, 211, 238, 0.45);
+  --p-sheen: rgba(236, 72, 153, 0.16);
+  --p-spotlight: radial-gradient(560px circle at var(--mx, 50vw) var(--my, 25vh), rgba(34, 211, 238, 0.14), rgba(236, 72, 153, 0.12) 38%, transparent 68%);
+  --p-marble-bg:
+    radial-gradient(80% 50% at 85% 6%, rgba(236, 72, 153, 0.2) 0%, rgba(124, 58, 237, 0.28) 40%, transparent 72%),
+    radial-gradient(65% 45% at 12% 46%, rgba(124, 58, 237, 0.28) 0%, transparent 72%),
+    radial-gradient(70% 50% at 78% 84%, rgba(34, 211, 238, 0.16) 0%, transparent 72%),
+    linear-gradient(180deg, #0a0a12 0%, #110d20 52%, #0a0a12 100%);
+}
+
+/* ===== EMBER (#5A0104 · #FE0102 · #FD9503 · #FDE9D6) ===== */
+html[data-palette="ember"] {
+  --p-bg: #fde9d6;
+  --p-text: #2a0405;
+  --p-accent: #b81208;
+  --p-btn-bg: #5a0104;
+  --p-btn-ink: #fde9d6;
+  --p-orb-a: rgba(253, 149, 3, 0.28);
+  --p-orb-b: rgba(254, 1, 2, 0.16);
+  --p-glass-bg: rgba(255, 250, 244, 0.66);
+  --p-glass-nav: rgba(253, 233, 214, 0.8);
+  --p-glass-border: rgba(90, 1, 4, 0.16);
+  --p-glass-hover: rgba(254, 1, 2, 0.35);
+  --p-sheen: rgba(253, 149, 3, 0.2);
+  --p-spotlight: radial-gradient(520px circle at var(--mx, 50vw) var(--my, 25vh), rgba(253, 149, 3, 0.22), transparent 65%);
+  --p-marble-bg:
+    radial-gradient(82% 52% at 88% 8%, rgba(253, 149, 3, 0.28) 0%, transparent 70%),
+    radial-gradient(70% 50% at 10% 42%, rgba(254, 1, 2, 0.12) 0%, transparent 68%),
+    radial-gradient(65% 45% at 82% 82%, rgba(253, 149, 3, 0.2) 0%, transparent 70%),
+    linear-gradient(180deg, #fde9d6 0%, #fce0c3 52%, #fde9d6 100%);
+}
+html.dark[data-palette="ember"] {
+  --p-bg: #140404;
+  --p-text: #fde9d6;
+  --p-accent: #fd9503;
+  --p-btn-bg: #fd9503;
+  --p-btn-ink: #1a0404;
+  --p-orb-a: rgba(253, 149, 3, 0.2);
+  --p-orb-b: rgba(254, 1, 2, 0.26);
+  --p-glass-bg: rgba(34, 9, 8, 0.74);
+  --p-glass-nav: rgba(20, 4, 4, 0.8);
+  --p-glass-border: rgba(253, 233, 214, 0.13);
+  --p-glass-hover: rgba(253, 149, 3, 0.45);
+  --p-sheen: rgba(253, 149, 3, 0.16);
+  --p-spotlight: radial-gradient(560px circle at var(--mx, 50vw) var(--my, 25vh), rgba(253, 149, 3, 0.15), rgba(254, 1, 2, 0.14) 38%, transparent 68%);
+  --p-marble-bg:
+    radial-gradient(80% 50% at 86% 6%, rgba(253, 149, 3, 0.18) 0%, rgba(254, 1, 2, 0.24) 40%, transparent 72%),
+    radial-gradient(65% 45% at 12% 46%, rgba(90, 1, 4, 0.65) 0%, transparent 72%),
+    radial-gradient(70% 50% at 78% 84%, rgba(253, 149, 3, 0.15) 0%, rgba(90, 1, 4, 0.4) 40%, transparent 72%),
+    linear-gradient(180deg, #140404 0%, #240505 52%, #140404 100%);
+}
+
+/* ===== HORIZON (#0A0D14 · #0C3A78 · #2F8FD8 · #EFC794) ===== */
+html[data-palette="horizon"] {
+  --p-bg: #fbf3e8;
+  --p-text: #0a0d14;
+  --p-accent: #0c3a78;
+  --p-btn-bg: #0c3a78;
+  --p-btn-ink: #ffffff;
+  --p-orb-a: rgba(47, 143, 216, 0.26);
+  --p-orb-b: rgba(239, 199, 148, 0.42);
+  --p-glass-bg: rgba(255, 252, 247, 0.68);
+  --p-glass-nav: rgba(251, 243, 232, 0.8);
+  --p-glass-border: rgba(12, 58, 120, 0.15);
+  --p-glass-hover: rgba(47, 143, 216, 0.42);
+  --p-sheen: rgba(47, 143, 216, 0.18);
+  --p-spotlight: radial-gradient(520px circle at var(--mx, 50vw) var(--my, 25vh), rgba(47, 143, 216, 0.18), transparent 65%);
+  --p-marble-bg:
+    radial-gradient(82% 52% at 88% 8%, rgba(47, 143, 216, 0.24) 0%, transparent 70%),
+    radial-gradient(70% 50% at 10% 42%, rgba(239, 199, 148, 0.42) 0%, transparent 70%),
+    radial-gradient(65% 45% at 82% 82%, rgba(47, 143, 216, 0.16) 0%, transparent 70%),
+    linear-gradient(180deg, #faf2e6 0%, #eef5fb 52%, #fbf3e8 100%);
+}
+html.dark[data-palette="horizon"] {
+  --p-bg: #0a0d14;
+  --p-text: #f6efe6;
+  --p-accent: #efc794;
+  --p-btn-bg: #efc794;
+  --p-btn-ink: #0a0d14;
+  --p-orb-a: rgba(47, 143, 216, 0.22);
+  --p-orb-b: rgba(239, 199, 148, 0.18);
+  --p-glass-bg: rgba(14, 22, 36, 0.74);
+  --p-glass-nav: rgba(10, 13, 20, 0.8);
+  --p-glass-border: rgba(239, 199, 148, 0.14);
+  --p-glass-hover: rgba(239, 199, 148, 0.42);
+  --p-sheen: rgba(239, 199, 148, 0.14);
+  --p-spotlight: radial-gradient(560px circle at var(--mx, 50vw) var(--my, 25vh), rgba(47, 143, 216, 0.16), rgba(239, 199, 148, 0.1) 38%, transparent 68%);
+  --p-marble-bg:
+    radial-gradient(80% 50% at 86% 6%, rgba(47, 143, 216, 0.22) 0%, rgba(12, 58, 120, 0.36) 40%, transparent 72%),
+    radial-gradient(65% 45% at 12% 48%, rgba(239, 199, 148, 0.14) 0%, transparent 70%),
+    radial-gradient(70% 50% at 78% 84%, rgba(12, 58, 120, 0.34) 0%, transparent 72%),
+    linear-gradient(180deg, #0a0d14 0%, #0d1a2e 52%, #0a0d14 100%);
+}
+
+/* ===== ULTRAVIOLET (#1C023E · #6307AD · #8327EA · #E551C2) ===== */
+html[data-palette="ultraviolet"] {
+  --p-bg: #faf2ff;
+  --p-text: #1c023e;
+  --p-accent: #6307ad;
+  --p-btn-bg: #6307ad;
+  --p-btn-ink: #ffffff;
+  --p-orb-a: rgba(229, 81, 194, 0.26);
+  --p-orb-b: rgba(131, 39, 234, 0.2);
+  --p-glass-bg: rgba(255, 255, 255, 0.66);
+  --p-glass-nav: rgba(250, 242, 255, 0.8);
+  --p-glass-border: rgba(99, 7, 173, 0.16);
+  --p-glass-hover: rgba(131, 39, 234, 0.42);
+  --p-sheen: rgba(229, 81, 194, 0.2);
+  --p-spotlight: radial-gradient(520px circle at var(--mx, 50vw) var(--my, 25vh), rgba(229, 81, 194, 0.18), transparent 65%);
+  --p-marble-bg:
+    radial-gradient(82% 52% at 88% 8%, rgba(229, 81, 194, 0.22) 0%, transparent 70%),
+    radial-gradient(70% 50% at 10% 42%, rgba(131, 39, 234, 0.16) 0%, transparent 68%),
+    radial-gradient(65% 45% at 82% 82%, rgba(229, 81, 194, 0.18) 0%, transparent 70%),
+    linear-gradient(180deg, #faf2ff 0%, #f5e6ff 52%, #faf2ff 100%);
+}
+html.dark[data-palette="ultraviolet"] {
+  --p-bg: #100224;
+  --p-text: #f8ecff;
+  --p-accent: #e551c2;
+  --p-btn-bg: #e551c2;
+  --p-btn-ink: #1c023e;
+  --p-orb-a: rgba(229, 81, 194, 0.22);
+  --p-orb-b: rgba(131, 39, 234, 0.36);
+  --p-glass-bg: rgba(28, 8, 54, 0.74);
+  --p-glass-nav: rgba(16, 2, 36, 0.8);
+  --p-glass-border: rgba(248, 236, 255, 0.13);
+  --p-glass-hover: rgba(229, 81, 194, 0.45);
+  --p-sheen: rgba(229, 81, 194, 0.16);
+  --p-spotlight: radial-gradient(560px circle at var(--mx, 50vw) var(--my, 25vh), rgba(229, 81, 194, 0.16), rgba(131, 39, 234, 0.16) 38%, transparent 68%);
+  --p-marble-bg:
+    radial-gradient(80% 50% at 86% 6%, rgba(229, 81, 194, 0.2) 0%, rgba(131, 39, 234, 0.32) 40%, transparent 72%),
+    radial-gradient(65% 45% at 12% 46%, rgba(99, 7, 173, 0.42) 0%, transparent 72%),
+    radial-gradient(70% 50% at 78% 84%, rgba(229, 81, 194, 0.16) 0%, rgba(28, 2, 62, 0.5) 40%, transparent 72%),
+    linear-gradient(180deg, #100224 0%, #1c053d 52%, #100224 100%);
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -17,6 +310,8 @@
 @layer base {
   body {
     @apply transition-colors duration-200 antialiased;
+    background-color: var(--p-bg);
+    color: var(--p-text);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
@@ -25,65 +320,57 @@
   }
 
   :where(a:any-link, button, [tabindex="-1"]):focus-visible {
-    outline: 2px solid #4a6400;
+    outline: 2px solid var(--p-accent);
     outline-offset: 3px;
   }
-
-  html.dark :where(a:any-link, button, [tabindex="-1"]):focus-visible {
-    outline-color: #c9f31d;
-  }
 }
 
-/* 4-stop Lime Marble atmospheric layer + 2px dither grain */
 .lime-marble-bg {
-  background:
-    radial-gradient(85% 55% at 88% 8%, rgba(201, 243, 29, 0.28) 0%, rgba(201, 243, 29, 0.08) 42%, transparent 72%),
-    radial-gradient(70% 50% at 10% 38%, rgba(28, 42, 6, 0.08) 0%, transparent 68%),
-    radial-gradient(65% 45% at 82% 78%, rgba(201, 243, 29, 0.18) 0%, transparent 70%),
-    linear-gradient(180deg, #f6ffd9 0%, #eff9cc 48%, #f6ffd9 100%);
-}
-
-html.dark .lime-marble-bg {
-  background:
-    radial-gradient(80% 50% at 86% 6%, rgba(201, 243, 29, 0.16) 0%, rgba(28, 42, 6, 0.42) 38%, transparent 72%),
-    radial-gradient(65% 45% at 12% 44%, rgba(28, 42, 6, 0.52) 0%, rgba(11, 11, 11, 0) 72%),
-    radial-gradient(70% 50% at 78% 84%, rgba(201, 243, 29, 0.11) 0%, rgba(28, 42, 6, 0.34) 40%, transparent 72%),
-    linear-gradient(180deg, #0b0b0b 0%, #0f1407 52%, #0b0b0b 100%);
+  background: var(--p-marble-bg);
 }
 
 .lime-dither-overlay {
-  background-image: radial-gradient(rgba(28, 42, 6, 0.22) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(15, 20, 28, 0.22) 1px, transparent 1px);
   background-size: 3px 3px;
-  opacity: 0.22;
+  opacity: 0.2;
 }
 
 html.dark .lime-dither-overlay {
-  background-image: radial-gradient(rgba(246, 255, 217, 0.16) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
   background-size: 3px 3px;
-  opacity: 0.18;
+  opacity: 0.16;
 }
 
-/* Frosted glass surface inspired by Folder Paper 30 */
+/* Frosted glass surface */
 .glass-card {
   position: relative;
-  background: rgba(255, 255, 255, 0.62);
+  background: var(--p-glass-bg);
+  border-color: var(--p-glass-border);
   backdrop-filter: blur(20px) saturate(135%);
   -webkit-backdrop-filter: blur(20px) saturate(135%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 12px 32px -18px rgba(28, 42, 6, 0.18);
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 12px 32px -18px rgba(10, 12, 20, 0.18);
 }
 
 html.dark .glass-card {
-  background: rgba(17, 21, 12, 0.72);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
   box-shadow:
-    inset 0 1px 0 rgba(246, 255, 217, 0.08),
-    0 18px 40px -20px rgba(0, 0, 0, 0.7);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 40px -20px rgba(0, 0, 0, 0.72);
 }
 
-/* Specular lime sheen on card hover */
+.glass-card:hover {
+  border-color: var(--p-glass-hover);
+}
+
+.glass-nav {
+  background: var(--p-glass-nav);
+  border-color: var(--p-glass-border);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+/* Specular sheen on card hover */
 .glass-sheen {
   overflow: hidden;
 }
@@ -95,8 +382,8 @@ html.dark .glass-card {
   background: linear-gradient(
     115deg,
     transparent 20%,
-    rgba(201, 243, 29, 0.12) 48%,
-    rgba(246, 255, 217, 0.16) 52%,
+    var(--p-sheen) 48%,
+    rgba(255, 255, 255, 0.14) 52%,
     transparent 75%
   );
   transform: translateX(-120%);
@@ -129,30 +416,19 @@ html.dark .glass-card {
 }
 
 .marble-orb-a {
+  background: var(--p-orb-a);
   animation: marble-drift-a 18s ease-in-out infinite;
 }
 
 .marble-orb-b {
+  background: var(--p-orb-b);
   animation: marble-drift-b 22s ease-in-out infinite;
 }
 
 /* Interactive cursor spotlight */
 .cursor-spotlight {
-  background: radial-gradient(
-    520px circle at var(--mx, 50vw) var(--my, 25vh),
-    rgba(201, 243, 29, 0.14),
-    transparent 65%
-  );
+  background: var(--p-spotlight);
   transition: opacity 0.3s ease;
-}
-
-html.dark .cursor-spotlight {
-  background: radial-gradient(
-    560px circle at var(--mx, 50vw) var(--my, 25vh),
-    rgba(201, 243, 29, 0.11),
-    rgba(28, 42, 6, 0.16) 35%,
-    transparent 68%
-  );
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -173,6 +449,6 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgba(8, 10, 6, 0.88);
+  background: rgba(8, 10, 14, 0.88);
   backdrop-filter: blur(10px);
 }
