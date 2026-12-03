@@ -118,6 +118,46 @@ function applySchemeToDom(override: Scheme | null, resolved: Scheme): void {
   root.classList.toggle('light', resolved === 'light');
 }
 
+const CARD_EASE = [0.22, 1, 0.36, 1] as const;
+
+function FadeWords({
+  text,
+  className = '',
+  inView = false,
+  baseDelay = 0,
+  step = 0.04,
+}: {
+  text: string;
+  className?: string;
+  inView?: boolean;
+  baseDelay?: number;
+  step?: number;
+}) {
+  const words = text.trim().split(/\s+/);
+  return (
+    <span className={className}>
+      {words.map((word, idx) => (
+        <motion.span
+          key={`${word}-${idx}`}
+          initial={{ opacity: 0, y: 8 }}
+          {...(inView
+            ? { whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.3 } }
+            : { animate: { opacity: 1, y: 0 } })}
+          transition={{
+            duration: 0.45,
+            delay: baseDelay + idx * step,
+            ease: CARD_EASE,
+          }}
+          className="inline-block"
+        >
+          {word}
+          {idx < words.length - 1 ? '\u00A0' : ''}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+
 function BrandMark({ className }: { className?: string }) {
   return (
     <svg
@@ -617,29 +657,39 @@ export default function Home() {
             </motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-7 lg:gap-10 items-center mb-8 sm:mb-10">
-              <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.42, delay: 0.06 }}
-                className="md:col-span-8"
-              >
+              <div className="md:col-span-8">
                 <h1
                   id="main-content"
                   tabIndex={-1}
                   className="font-display text-[32px] sm:text-5xl lg:text-[50px] font-semibold tracking-[-0.035em] leading-[1.1] mb-4 sm:mb-5"
                 >
-                  {t.hero.titlePart1}
-                  <span className="text-black/65 dark:text-white/70">
-                    {t.hero.titlePart2}
-                    <span className="whitespace-nowrap">{t.hero.titlePart3}</span>
+                  <FadeWords text={t.hero.titlePart1} baseDelay={0.05} step={0.05} />{' '}
+                  <span className="text-[#1C2A06]/65 dark:text-[#F6FFD9]/70">
+                    <FadeWords text={t.hero.titlePart2} baseDelay={0.22} step={0.05} />{' '}
+                    <FadeWords
+                      text={t.hero.titlePart3}
+                      baseDelay={0.36}
+                      step={0.05}
+                      className="whitespace-nowrap"
+                    />
                   </span>
                 </h1>
-                <p className="text-base sm:text-[17px] text-black/75 dark:text-white/75 leading-relaxed max-w-2xl mb-6">
+                <motion.p
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.28, ease: CARD_EASE }}
+                  className="text-base sm:text-[17px] text-[#0B0B0B]/80 dark:text-[#F6FFD9]/80 leading-relaxed max-w-2xl mb-6"
+                >
                   {t.hero.description}
-                </p>
+                </motion.p>
 
                 {/* Max 2 Primary Hero Buttons */}
-                <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 mb-4 sm:mb-5">
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.38, ease: CARD_EASE }}
+                  className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 mb-4 sm:mb-5"
+                >
                   <a
                     href="/CV_Marcelino_M_Turangan.pdf"
                     download="CV_Marcelino_M_Turangan.pdf"
@@ -658,10 +708,15 @@ export default function Home() {
                     <span>{t.hero.whatsapp}</span>
                     <ArrowUpRight size={14} className="opacity-60 hidden sm:inline" aria-hidden="true" />
                   </a>
-                </div>
+                </motion.div>
 
                 {/* Secondary Plain Text Links */}
-                <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1 text-[13px] sm:text-sm font-mono text-[#1C2A06]/75 dark:text-[#F6FFD9]/75">
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.5, delay: 0.48, ease: CARD_EASE }}
+                  className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1 text-[13px] sm:text-sm font-mono text-[#1C2A06]/75 dark:text-[#F6FFD9]/75"
+                >
                   <button
                     type="button"
                     onClick={copyEmail}
@@ -695,14 +750,14 @@ export default function Home() {
                     <span>{t.hero.threads}</span>
                     <ArrowUpRight size={13} className="opacity-60" aria-hidden="true" />
                   </a>
-                </div>
-              </motion.div>
+                </motion.div>
+              </div>
 
-              {/* Profile Photo with subtle ambient lime aura */}
+              {/* Profile Photo Card floating in from right with blur */}
               <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.48, delay: 0.12 }}
+                initial={{ opacity: 0, x: 48, filter: 'blur(14px)', scale: 0.96 }}
+                animate={{ opacity: 1, x: 0, filter: 'blur(0px)', scale: 1 }}
+                transition={{ duration: 0.65, delay: 0.16, ease: CARD_EASE }}
                 className="md:col-span-4 relative max-w-[270px] md:max-w-[320px] w-full mx-auto md:ml-auto md:mr-0 group"
               >
                 <div
@@ -741,11 +796,17 @@ export default function Home() {
           <section id="projects" className="mb-20 sm:mb-24">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 pb-4 border-b border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.1]">
               <div>
-                <span className="text-[13px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] block mb-1.5">
+                <motion.span
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true, amount: 0.5 }}
+                  transition={{ duration: 0.45 }}
+                  className="text-[13px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] block mb-1.5"
+                >
                   {t.projects.sectionPre}
-                </span>
+                </motion.span>
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em]">
-                  {t.projects.sectionTitle}
+                  <FadeWords text={t.projects.sectionTitle} inView />
                 </h2>
               </div>
 
@@ -791,18 +852,20 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Project Rows */}
+            {/* Project Rows — cards glide in from alternating sides with blur, text fades in */}
             <div className="space-y-6">
               <AnimatePresence mode="popLayout" initial={false}>
-                {filteredProjects.map((project) => (
+                {filteredProjects.map((project, idx) => {
+                  const fromX = idx % 2 === 0 ? -48 : 48;
+                  return (
                   <motion.article
                     key={project.id}
                     layout
-                    initial={{ opacity: 0, y: 14 }}
-                    whileInView={{ opacity: 1, y: 0 }}
+                    initial={{ opacity: 0, x: fromX, filter: 'blur(14px)', scale: 0.97 }}
+                    whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)', scale: 1 }}
                     viewport={{ once: true, amount: 0.12 }}
-                    exit={{ opacity: 0, scale: 0.985 }}
-                    transition={{ duration: 0.28 }}
+                    exit={{ opacity: 0, x: fromX / 2, filter: 'blur(10px)', scale: 0.98 }}
+                    transition={{ duration: 0.6, ease: CARD_EASE }}
                     className="glass-card glass-sheen rounded-xl p-4 sm:p-6 lg:p-7 border border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.11] hover:border-[#1C2A06]/35 dark:hover:border-[#C9F31D]/40 transition-all duration-200 hover:-translate-y-1 group"
                   >
                     {/* Mobile Header (shown above media on < lg so user sees title immediately) */}
@@ -822,8 +885,14 @@ export default function Home() {
                         onZoom={(img) => setLightboxImage(img)}
                       />
 
-                      {/* Content */}
-                      <div className="w-full flex-1 min-w-0">
+                      {/* Content with subtle staggered fade-in */}
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.15 }}
+                        transition={{ duration: 0.5, delay: 0.15, ease: CARD_EASE }}
+                        className="w-full flex-1 min-w-0"
+                      >
                         <div className="hidden lg:block">
                           <div className="text-[13px] font-mono tracking-wide text-[#4a6400] dark:text-[#C9F31D] uppercase mb-1.5">
                             {project.tag[lang]}
@@ -834,11 +903,11 @@ export default function Home() {
                           </h3>
                         </div>
 
-                        <p className="text-base text-black/80 dark:text-white/80 leading-relaxed mb-4">
+                        <p className="text-base text-[#0B0B0B]/80 dark:text-[#F6FFD9]/80 leading-relaxed mb-4">
                           {project.desc[lang]}
                         </p>
 
-                        <div className="py-2.5 border-y border-black/[0.08] dark:border-white/[0.08] text-[13.5px] font-medium text-black/75 dark:text-white/80 mb-4">
+                        <div className="py-2.5 border-y border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.08] text-[13.5px] font-medium text-[#1C2A06]/80 dark:text-[#F6FFD9]/80 mb-4">
                           {project.metrics[lang]}
                         </div>
 
@@ -846,7 +915,7 @@ export default function Home() {
                           {project.chips.map((chip) => (
                             <span
                               key={chip}
-                              className="text-[12.5px] font-mono px-2 py-0.5 rounded bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.08] dark:border-white/[0.1] text-black/75 dark:text-white/80"
+                              className="text-[12.5px] font-mono px-2 py-0.5 rounded bg-[#1C2A06]/[0.05] dark:bg-[#F6FFD9]/[0.06] border border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.1] text-[#0B0B0B]/80 dark:text-[#F6FFD9]/80"
                             >
                               {chip}
                             </span>
@@ -876,10 +945,11 @@ export default function Home() {
                             </a>
                           )}
                         </div>
-                      </div>
+                      </motion.div>
                     </div>
                   </motion.article>
-                ))}
+                  );
+                })}
               </AnimatePresence>
             </div>
           </section>
@@ -887,23 +957,35 @@ export default function Home() {
           {/* 02 / Ops Console & Infrastructure */}
           <section id="infra" className="mb-20 sm:mb-24">
             <div className="mb-7">
-              <span className="text-[13px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] block mb-1.5">
+              <motion.span
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true, amount: 0.5 }}
+                transition={{ duration: 0.45 }}
+                className="text-[13px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] block mb-1.5"
+              >
                 {t.infra.sectionPre}
-              </span>
+              </motion.span>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em] mb-2">
-                {t.infra.sectionTitle}
+                <FadeWords text={t.infra.sectionTitle} inView />
               </h2>
-              <p className="text-base text-[#1C2A06]/80 dark:text-[#F6FFD9]/75 max-w-2xl leading-relaxed">
+              <motion.p
+                initial={{ opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: 0.5, delay: 0.14, ease: CARD_EASE }}
+                className="text-base text-[#1C2A06]/80 dark:text-[#F6FFD9]/75 max-w-2xl leading-relaxed"
+              >
                 {t.infra.sectionDesc}
-              </p>
+              </motion.p>
             </div>
 
-            {/* Unified Ops Console Panel */}
+            {/* Unified Ops Console Panel floating in from left with blur */}
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, x: -48, filter: 'blur(14px)', scale: 0.98 }}
+              whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)', scale: 1 }}
               viewport={{ once: true, amount: 0.1 }}
-              transition={{ duration: 0.35 }}
+              transition={{ duration: 0.62, ease: CARD_EASE }}
               className="glass-card rounded-xl border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.12] overflow-hidden"
             >
               {/* Top Console Status Bar */}
@@ -1241,11 +1323,17 @@ export default function Home() {
           {/* 03 / Background & Core Stack Matrix */}
           <section id="background" className="mb-16 sm:mb-20">
             <div className="mb-8 pb-4 border-b border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.1]">
-              <span className="text-[13px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] block mb-1.5">
+              <motion.span
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true, amount: 0.5 }}
+                transition={{ duration: 0.45 }}
+                className="text-[13px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] block mb-1.5"
+              >
                 {t.experience.sectionPre}
-              </span>
+              </motion.span>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em]">
-                {t.experience.sectionTitle}
+                <FadeWords text={t.experience.sectionTitle} inView />
               </h2>
             </div>
 
@@ -1253,7 +1341,14 @@ export default function Home() {
               <div className="lg:col-span-8">
                 <div className="divide-y divide-[#1C2A06]/[0.1] dark:divide-[#F6FFD9]/[0.08]">
                   {experienceItems.map((exp, idx) => (
-                    <div key={exp.role} className={idx === 0 ? 'pb-6' : 'pt-6'}>
+                    <motion.div
+                      key={exp.role}
+                      initial={{ opacity: 0, y: 12 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.25 }}
+                      transition={{ duration: 0.5, delay: idx * 0.1, ease: CARD_EASE }}
+                      className={idx === 0 ? 'pb-6' : 'pt-6'}
+                    >
                       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1">
                         <h3 className="font-display text-lg font-semibold tracking-tight">{exp.role}</h3>
                         <span className="text-[13px] font-mono text-[#1C2A06]/70 dark:text-[#F6FFD9]/60">
@@ -1266,13 +1361,19 @@ export default function Home() {
                       <p className="text-base text-[#0B0B0B]/80 dark:text-[#F6FFD9]/80 leading-relaxed">
                         {exp.summary[lang]}
                       </p>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               </div>
 
-              {/* Education & ATS CV Sidebar */}
-              <div className="lg:col-span-4">
+              {/* Education & ATS CV Sidebar Card floating in from right with blur */}
+              <motion.div
+                initial={{ opacity: 0, x: 48, filter: 'blur(14px)', scale: 0.97 }}
+                whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)', scale: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.6, ease: CARD_EASE }}
+                className="lg:col-span-4"
+              >
                 <div className="glass-card glass-sheen rounded-xl border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.12] p-6 flex flex-col justify-between gap-5">
                   <div>
                     <div className="text-[12.5px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] mb-1.5">
@@ -1298,11 +1399,16 @@ export default function Home() {
                     </a>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             </div>
 
             {/* Full-Width Compact Stack Spec Matrix */}
-            <div>
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, ease: CARD_EASE }}
+            >
               <h3 className="font-display text-lg sm:text-xl font-semibold tracking-tight mb-4">
                 {t.experience.stackTitle}
               </h3>
@@ -1328,7 +1434,7 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-            </div>
+            </motion.div>
           </section>
 
           {/* 04 / Editorial Split Contact */}
@@ -1337,18 +1443,36 @@ export default function Home() {
             className="py-12 sm:py-14 border-t border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.1] grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
           >
             <div className="lg:col-span-7">
-              <span className="text-[13px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] block mb-2">
+              <motion.span
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true, amount: 0.5 }}
+                transition={{ duration: 0.45 }}
+                className="text-[13px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] block mb-2"
+              >
                 {t.contact.sectionPre}
-              </span>
+              </motion.span>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em] mb-3">
-                {t.contact.title}
+                <FadeWords text={t.contact.title} inView />
               </h2>
-              <p className="text-base text-black/75 dark:text-white/75 leading-relaxed max-w-xl">
+              <motion.p
+                initial={{ opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: 0.5, delay: 0.14, ease: CARD_EASE }}
+                className="text-base text-[#0B0B0B]/80 dark:text-[#F6FFD9]/80 leading-relaxed max-w-xl"
+              >
                 {t.contact.description}
-              </p>
+              </motion.p>
             </div>
 
-            <div className="lg:col-span-5 flex flex-col gap-2.5 lg:items-stretch">
+            <motion.div
+              initial={{ opacity: 0, x: 44, filter: 'blur(12px)', scale: 0.98 }}
+              whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)', scale: 1 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.6, ease: CARD_EASE }}
+              className="lg:col-span-5 flex flex-col gap-2.5 lg:items-stretch"
+            >
               <a
                 href="https://wa.me/628979360724?text=Halo%20Marcelino,%20saya%20tertarik%20bekerjasama%20untuk%20proyek"
                 target="_blank"
@@ -1390,7 +1514,7 @@ export default function Home() {
                   <span>{t.contact.downloadCv}</span>
                 </span>
               </a>
-            </div>
+            </motion.div>
           </section>
 
           {/* Footer */}
