@@ -168,14 +168,14 @@ function applySchemeToDom(override: Scheme | null, resolved: Scheme): void {
   root.classList.toggle('light', resolved === 'light');
 }
 
-const CARD_EASE = [0.22, 1, 0.36, 1] as const;
+const CARD_EASE = [0.16, 1, 0.3, 1] as const;
 
 function FadeWords({
   text,
   className = '',
   inView = false,
   baseDelay = 0,
-  step = 0.04,
+  step = 0.06,
 }: {
   text: string;
   className?: string;
@@ -189,12 +189,12 @@ function FadeWords({
       {words.map((word, idx) => (
         <motion.span
           key={`${word}-${idx}`}
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 10 }}
           {...(inView
             ? { whileInView: { opacity: 1, y: 0 }, viewport: { once: false, amount: 0.25 } }
             : { animate: { opacity: 1, y: 0 } })}
           transition={{
-            duration: 0.45,
+            duration: 0.72,
             delay: baseDelay + idx * step,
             ease: CARD_EASE,
           }}
@@ -441,8 +441,8 @@ export default function Home() {
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 26,
+    stiffness: 110,
+    damping: 28,
     restDelta: 0.001,
   });
 
@@ -654,7 +654,7 @@ export default function Home() {
         <motion.header
           initial={{ y: -24, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.45, ease: CARD_EASE }}
+          transition={{ duration: 0.7, ease: CARD_EASE }}
           className="glass-nav sticky top-0 z-50 border-b"
         >
           <motion.div
@@ -700,7 +700,7 @@ export default function Home() {
                       {isActive && (
                         <motion.span
                           layoutId="nav-active-underline"
-                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          transition={{ type: 'spring', stiffness: 240, damping: 30 }}
                           className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-[var(--p-accent)]"
                           aria-hidden="true"
                         />
@@ -743,7 +743,7 @@ export default function Home() {
                       initial={{ opacity: 0, y: 8, scale: 0.96, filter: 'blur(8px)' }}
                       animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
                       exit={{ opacity: 0, y: 6, scale: 0.97, filter: 'blur(6px)' }}
-                      transition={{ duration: 0.2, ease: CARD_EASE }}
+                      transition={{ duration: 0.35, ease: CARD_EASE }}
                       className="glass-card absolute right-0 mt-2 w-60 rounded-xl border p-2 z-[70] shadow-2xl"
                     >
                       <div className="px-2 py-1.5 text-[11px] font-mono uppercase tracking-wider opacity-60 flex items-center justify-between">
@@ -834,7 +834,7 @@ export default function Home() {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35 }}
+              transition={{ duration: 0.65, ease: CARD_EASE }}
               className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[12.5px] sm:text-[13px] font-mono bg-black/[0.04] dark:bg-white/[0.05] backdrop-blur-md border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.14] text-[var(--p-text)]/85 mb-5 sm:mb-6"
             >
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
@@ -851,13 +851,13 @@ export default function Home() {
                   tabIndex={-1}
                   className="font-display text-[32px] sm:text-5xl lg:text-[50px] font-semibold tracking-[-0.035em] leading-[1.1] mb-4 sm:mb-5"
                 >
-                  <FadeWords text={t.hero.titlePart1} baseDelay={0.05} step={0.05} />{' '}
+                  <FadeWords text={t.hero.titlePart1} baseDelay={0.08} step={0.075} />{' '}
                   <span className="text-[var(--p-text)]/65">
-                    <FadeWords text={t.hero.titlePart2} baseDelay={0.22} step={0.05} />{' '}
+                    <FadeWords text={t.hero.titlePart2} baseDelay={0.32} step={0.075} />{' '}
                     <FadeWords
                       text={t.hero.titlePart3}
-                      baseDelay={0.36}
-                      step={0.05}
+                      baseDelay={0.52}
+                      step={0.075}
                       className="whitespace-nowrap"
                     />
                   </span>
@@ -865,7 +865,7 @@ export default function Home() {
                 <motion.p
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.55, delay: 0.28, ease: CARD_EASE }}
+                  transition={{ duration: 0.85, delay: 0.42, ease: CARD_EASE }}
                   className="text-base sm:text-[17px] text-[var(--p-text)]/80 leading-relaxed max-w-2xl mb-6"
                 >
                   {t.hero.description}
@@ -875,7 +875,7 @@ export default function Home() {
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.38, ease: CARD_EASE }}
+                  transition={{ duration: 0.8, delay: 0.56, ease: CARD_EASE }}
                   className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 mb-4 sm:mb-5"
                 >
                   <a
@@ -902,7 +902,7 @@ export default function Home() {
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ duration: 0.5, delay: 0.48, ease: CARD_EASE }}
+                  transition={{ duration: 0.8, delay: 0.68, ease: CARD_EASE }}
                   className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1 text-[13px] sm:text-sm font-mono text-[var(--p-text)]/75"
                 >
                   <button
@@ -945,7 +945,7 @@ export default function Home() {
               <motion.div
                 initial={{ opacity: 0, x: 56, filter: 'blur(14px)', scale: 0.95 }}
                 animate={{ opacity: 1, x: 0, filter: 'blur(0px)', scale: 1 }}
-                transition={{ duration: 0.65, delay: 0.16, ease: CARD_EASE }}
+                transition={{ duration: 0.98, delay: 0.22, ease: CARD_EASE }}
                 className="md:col-span-4 relative max-w-[270px] md:max-w-[320px] w-full mx-auto md:ml-auto md:mr-0 group"
               >
                 <div className="float-slow relative">
@@ -974,7 +974,7 @@ export default function Home() {
                   key={item}
                   initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
                   animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  transition={{ duration: 0.45, delay: 0.46 + idx * 0.08, ease: CARD_EASE }}
+                  transition={{ duration: 0.72, delay: 0.64 + idx * 0.12, ease: CARD_EASE }}
                   whileHover={{ y: -2 }}
                   className="inline-flex items-center gap-3 cursor-default"
                 >
@@ -1037,7 +1037,7 @@ export default function Home() {
                       {isSelected && (
                         <motion.span
                           layoutId="project-filter-pill"
-                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          transition={{ type: 'spring', stiffness: 240, damping: 30 }}
                           className="absolute inset-0 rounded-md bg-[var(--p-btn-bg)] shadow-sm -z-10"
                           aria-hidden="true"
                         />
@@ -1063,7 +1063,7 @@ export default function Home() {
                     viewport={{ once: false, amount: 0.08 }}
                     exit={{ opacity: 0, x: fromX / 2, filter: 'blur(10px)', scale: 0.98 }}
                     whileHover={{ y: -5, scale: 1.008 }}
-                    transition={{ duration: 0.58, ease: CARD_EASE }}
+                    transition={{ duration: 0.9, ease: CARD_EASE }}
                     className="glass-card glass-sheen rounded-xl p-4 sm:p-6 lg:p-7 border border-black/[0.12] dark:border-white/[0.12] hover:border-[var(--p-accent)]/50 transition-colors duration-200 group"
                   >
                     {/* Mobile Header (shown above media on < lg so user sees title immediately) */}
@@ -1088,7 +1088,7 @@ export default function Home() {
                         initial={{ opacity: 0, y: 10 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true, amount: 0.15 }}
-                        transition={{ duration: 0.5, delay: 0.15, ease: CARD_EASE }}
+                        transition={{ duration: 0.75, delay: 0.22, ease: CARD_EASE }}
                         className="w-full flex-1 min-w-0"
                       >
                         <div className="hidden lg:block">
@@ -1117,7 +1117,7 @@ export default function Home() {
                               whileInView={{ opacity: 1, scale: 1, y: 0 }}
                               viewport={{ once: true, amount: 0.2 }}
                               whileHover={{ y: -2, scale: 1.06 }}
-                              transition={{ duration: 0.3, delay: 0.08 + cIdx * 0.04, ease: CARD_EASE }}
+                              transition={{ duration: 0.5, delay: 0.12 + cIdx * 0.06, ease: CARD_EASE }}
                               className="text-[12.5px] font-mono px-2 py-0.5 rounded bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.1] dark:border-white/[0.1] text-[var(--p-text)]/85 cursor-default"
                             >
                               {chip}
@@ -1188,7 +1188,7 @@ export default function Home() {
               initial={{ opacity: 0, x: -56, filter: 'blur(14px)', scale: 0.97 }}
               whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)', scale: 1 }}
               viewport={{ once: false, amount: 0.08 }}
-              transition={{ duration: 0.62, ease: CARD_EASE }}
+              transition={{ duration: 0.92, ease: CARD_EASE }}
               className="glass-card rounded-xl border border-black/[0.12] dark:border-white/[0.12] overflow-hidden"
             >
               {/* Top Console Status Bar */}
@@ -1238,7 +1238,7 @@ export default function Home() {
                       {active && (
                         <motion.span
                           layoutId="infra-tab-underline"
-                          transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                          transition={{ type: 'spring', stiffness: 240, damping: 30 }}
                           className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--p-accent)]"
                           aria-hidden="true"
                         />
@@ -1256,7 +1256,7 @@ export default function Home() {
                     initial={{ opacity: 0, x: 24, filter: 'blur(8px)' }}
                     animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
                     exit={{ opacity: 0, x: -24, filter: 'blur(8px)' }}
-                    transition={{ duration: 0.28, ease: CARD_EASE }}
+                    transition={{ duration: 0.45, ease: CARD_EASE }}
                   >
                 {infraTab === 'fleet' && (
                   <div className="divide-y divide-black/[0.06] dark:divide-white/[0.06]">
@@ -1566,7 +1566,7 @@ export default function Home() {
                       initial={{ opacity: 0, x: -36, filter: 'blur(10px)' }}
                       whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
                       viewport={{ once: false, amount: 0.2 }}
-                      transition={{ duration: 0.55, delay: idx * 0.1, ease: CARD_EASE }}
+                      transition={{ duration: 0.85, delay: idx * 0.14, ease: CARD_EASE }}
                       className={idx === 0 ? 'pb-6' : 'pt-6'}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1">
@@ -1591,7 +1591,7 @@ export default function Home() {
                 initial={{ opacity: 0, x: 56, filter: 'blur(14px)', scale: 0.96 }}
                 whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)', scale: 1 }}
                 viewport={{ once: false, amount: 0.15 }}
-                transition={{ duration: 0.6, ease: CARD_EASE }}
+                transition={{ duration: 0.9, ease: CARD_EASE }}
                 className="lg:col-span-4"
               >
                 <div className="float-subtle glass-card glass-sheen rounded-xl border border-black/[0.12] dark:border-white/[0.12] p-6 flex flex-col justify-between gap-5">
@@ -1639,7 +1639,7 @@ export default function Home() {
                     initial={{ opacity: 0, x: -32, filter: 'blur(8px)' }}
                     whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
                     viewport={{ once: false, amount: 0.2 }}
-                    transition={{ duration: 0.48, delay: rIdx * 0.08, ease: CARD_EASE }}
+                    transition={{ duration: 0.78, delay: rIdx * 0.12, ease: CARD_EASE }}
                     className="py-3.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6"
                   >
                     <div className="sm:w-48 shrink-0 text-[13px] font-mono font-medium text-[var(--p-text)]/90">
@@ -1653,7 +1653,7 @@ export default function Home() {
                           whileInView={{ opacity: 1, scale: 1, y: 0 }}
                           viewport={{ once: true, amount: 0.2 }}
                           whileHover={{ y: -3, scale: 1.06 }}
-                          transition={{ duration: 0.28, delay: iIdx * 0.035, ease: CARD_EASE }}
+                          transition={{ duration: 0.48, delay: iIdx * 0.055, ease: CARD_EASE }}
                           className="text-[13px] font-mono px-2.5 py-0.5 rounded bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.1] dark:border-white/[0.1] text-[var(--p-text)]/85 cursor-default"
                         >
                           {item}
@@ -1700,7 +1700,7 @@ export default function Home() {
                 initial={{ opacity: 0, x: 48, filter: 'blur(12px)' }}
                 whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
                 viewport={{ once: false, amount: 0.2 }}
-                transition={{ duration: 0.52, delay: 0.04, ease: CARD_EASE }}
+                transition={{ duration: 0.82, delay: 0.06, ease: CARD_EASE }}
                 href="https://wa.me/628979360724?text=Halo%20Marcelino,%20saya%20tertarik%20bekerjasama%20untuk%20proyek"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -1717,7 +1717,7 @@ export default function Home() {
                 initial={{ opacity: 0, x: 48, filter: 'blur(12px)' }}
                 whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
                 viewport={{ once: false, amount: 0.2 }}
-                transition={{ duration: 0.52, delay: 0.14, ease: CARD_EASE }}
+                transition={{ duration: 0.82, delay: 0.2, ease: CARD_EASE }}
                 type="button"
                 onClick={copyEmail}
                 className={`${btnSecondaryClass} justify-between`}
@@ -1739,7 +1739,7 @@ export default function Home() {
                 initial={{ opacity: 0, x: 48, filter: 'blur(12px)' }}
                 whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
                 viewport={{ once: false, amount: 0.2 }}
-                transition={{ duration: 0.52, delay: 0.24, ease: CARD_EASE }}
+                transition={{ duration: 0.82, delay: 0.34, ease: CARD_EASE }}
                 href="/CV_Marcelino_M_Turangan.pdf"
                 download="CV_Marcelino_M_Turangan.pdf"
                 className={`${btnSecondaryClass} justify-between`}
@@ -1757,7 +1757,7 @@ export default function Home() {
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 0.2 }}
-            transition={{ duration: 0.5, ease: CARD_EASE }}
+            transition={{ duration: 0.8, ease: CARD_EASE }}
             className="pt-8 border-t border-black/[0.08] dark:border-white/[0.08] flex flex-col sm:flex-row items-center justify-between text-[13px] opacity-75 gap-4"
           >
             <div className="flex items-center gap-3">

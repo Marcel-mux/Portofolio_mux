@@ -328,7 +328,7 @@ html.dark[data-palette="ultraviolet"] {
 .lime-marble-bg {
   background: var(--p-marble-bg);
   background-size: 165% 165%;
-  animation: marble-pan 16s ease-in-out infinite;
+  animation: marble-pan 26s ease-in-out infinite;
 }
 
 @keyframes marble-pan {
@@ -398,7 +398,7 @@ html.dark .glass-card {
     transparent 75%
   );
   transform: translateX(-120%);
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
   z-index: 1;
 }
@@ -430,7 +430,7 @@ html.dark .glass-card {
   left: 0;
   width: 45%;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
-  animation: btn-sweep 4.2s ease-in-out infinite;
+  animation: btn-sweep 6.5s ease-in-out infinite;
   pointer-events: none;
 }
 
@@ -465,15 +465,15 @@ html.dark .glass-card {
 }
 
 .float-slow {
-  animation: float-slow 5.5s ease-in-out infinite;
+  animation: float-slow 8.5s ease-in-out infinite;
 }
 
 .float-subtle {
-  animation: float-subtle 6.8s ease-in-out infinite;
+  animation: float-subtle 10s ease-in-out infinite;
 }
 
 .aura-breathe {
-  animation: aura-breathe 4.4s ease-in-out infinite;
+  animation: aura-breathe 7s ease-in-out infinite;
 }
 
 /* Drifting marble ambient orbs */
@@ -512,23 +512,23 @@ html.dark .glass-card {
 
 .marble-orb-a {
   background: var(--p-orb-a);
-  animation: marble-drift-a 12s ease-in-out infinite;
+  animation: marble-drift-a 20s ease-in-out infinite;
 }
 
 .marble-orb-b {
   background: var(--p-orb-b);
-  animation: marble-drift-b 15s ease-in-out infinite;
+  animation: marble-drift-b 24s ease-in-out infinite;
 }
 
 .marble-orb-c {
   background: var(--p-orb-a);
-  animation: marble-drift-c 14s ease-in-out infinite;
+  animation: marble-drift-c 22s ease-in-out infinite;
 }
 
 /* Interactive cursor spotlight */
 .cursor-spotlight {
   background: var(--p-spotlight);
-  transition: opacity 0.25s ease;
+  transition: opacity 0.45s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
