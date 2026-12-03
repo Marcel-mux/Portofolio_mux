@@ -191,7 +191,7 @@ function FadeWords({
           key={`${word}-${idx}`}
           initial={{ opacity: 0, y: 8 }}
           {...(inView
-            ? { whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.3 } }
+            ? { whileInView: { opacity: 1, y: 0 }, viewport: { once: false, amount: 0.25 } }
             : { animate: { opacity: 1, y: 0 } })}
           transition={{
             duration: 0.45,
@@ -611,10 +611,10 @@ export default function Home() {
   const activePaletteObj = PALETTES.find((p) => p.id === palette) ?? PALETTES[0];
 
   const btnPrimaryClass =
-    'inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold bg-[var(--p-btn-bg)] text-[var(--p-btn-ink)] hover:opacity-90 transition-all duration-150 hover:-translate-y-px active:translate-y-px active:scale-[0.985] shadow-sm';
+    'btn-shimmer inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold bg-[var(--p-btn-bg)] text-[var(--p-btn-ink)] hover:opacity-95 transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] active:translate-y-px active:scale-[0.97] shadow-sm';
 
   const btnSecondaryClass =
-    'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-medium bg-black/[0.05] dark:bg-white/[0.06] backdrop-blur-md border border-black/[0.14] dark:border-white/[0.14] text-[var(--p-text)] hover:border-[var(--p-accent)] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] transition-all duration-150 hover:-translate-y-px active:translate-y-px active:scale-[0.985]';
+    'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-medium bg-black/[0.05] dark:bg-white/[0.06] backdrop-blur-md border border-black/[0.14] dark:border-white/[0.14] text-[var(--p-text)] hover:border-[var(--p-accent)] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] active:translate-y-px active:scale-[0.97]';
 
   const navItems: { id: SectionId; href: string; label: string }[] = [
     { id: 'projects', href: '#projects', label: t.nav.projects },
@@ -626,14 +626,18 @@ export default function Home() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen overflow-x-clip text-[var(--p-text)] transition-colors duration-200">
-        {/* Dynamic 4-Stop Marble + Floating Orbs + Cursor Spotlight + Dither Ambient Backdrop */}
+        {/* Dynamic 4-Stop Marble + 3 Floating Orbs + Cursor Spotlight + Dither Ambient Backdrop */}
         <div className="fixed inset-0 -z-30 lime-marble-bg pointer-events-none" aria-hidden="true" />
         <div
-          className="fixed -top-24 -right-24 w-[480px] h-[480px] rounded-full blur-[110px] marble-orb-a -z-20 pointer-events-none"
+          className="fixed -top-24 -right-24 w-[500px] h-[500px] rounded-full blur-[110px] marble-orb-a -z-20 pointer-events-none"
           aria-hidden="true"
         />
         <div
-          className="fixed bottom-[-120px] -left-24 w-[460px] h-[460px] rounded-full blur-[110px] marble-orb-b -z-20 pointer-events-none"
+          className="fixed bottom-[-120px] -left-24 w-[480px] h-[480px] rounded-full blur-[110px] marble-orb-b -z-20 pointer-events-none"
+          aria-hidden="true"
+        />
+        <div
+          className="fixed top-[42%] left-[55%] w-[380px] h-[380px] rounded-full blur-[120px] opacity-75 marble-orb-c -z-20 pointer-events-none"
           aria-hidden="true"
         />
         <div className="fixed inset-0 -z-20 cursor-spotlight pointer-events-none" aria-hidden="true" />
@@ -647,7 +651,12 @@ export default function Home() {
         </a>
 
         {/* Frosted Glass Navbar + Scroll Progress Neon Hairline */}
-        <header className="glass-nav sticky top-0 z-50 border-b">
+        <motion.header
+          initial={{ y: -24, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.45, ease: CARD_EASE }}
+          className="glass-nav sticky top-0 z-50 border-b"
+        >
           <motion.div
             style={{ scaleX: smoothProgress }}
             className="absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-[var(--p-accent)] pointer-events-none"
@@ -655,7 +664,13 @@ export default function Home() {
           />
           <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <a href="#" className="flex items-center gap-3 min-w-0 group">
-              <BrandMark className="w-9 h-9 shrink-0 transition-transform duration-150 group-hover:scale-[1.03]" />
+              <motion.span
+                whileHover={{ rotate: -8, scale: 1.08 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 18 }}
+                className="shrink-0 inline-flex"
+              >
+                <BrandMark className="w-9 h-9" />
+              </motion.span>
               <div className="min-w-0">
                 <span className="font-display font-semibold text-sm tracking-tight block truncate text-[var(--p-text)] group-hover:text-[var(--p-accent)] transition-colors">
                   Marcelino M. Turangan
@@ -675,13 +690,21 @@ export default function Home() {
                     <a
                       key={item.id}
                       href={item.href}
-                      className={`transition-colors underline-offset-[6px] hover:underline ${
+                      className={`relative py-1 transition-colors ${
                         isActive
-                          ? 'text-[var(--p-accent)] font-semibold underline decoration-2'
+                          ? 'text-[var(--p-accent)] font-semibold'
                           : 'opacity-75 hover:opacity-100'
                       }`}
                     >
                       {item.label}
+                      {isActive && (
+                        <motion.span
+                          layoutId="nav-active-underline"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-[var(--p-accent)]"
+                          aria-hidden="true"
+                        />
+                      )}
                     </a>
                   );
                 })}
@@ -802,7 +825,7 @@ export default function Home() {
               </a>
             </div>
           </div>
-        </header>
+        </motion.header>
 
         {/* Main Content */}
         <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 lg:pt-12 pb-16 sm:pb-20">
@@ -918,41 +941,50 @@ export default function Home() {
                 </motion.div>
               </div>
 
-              {/* Profile Photo Card floating in from right with blur */}
+              {/* Profile Photo Card floating in from right with blur + continuous levitation */}
               <motion.div
-                initial={{ opacity: 0, x: 48, filter: 'blur(14px)', scale: 0.96 }}
+                initial={{ opacity: 0, x: 56, filter: 'blur(14px)', scale: 0.95 }}
                 animate={{ opacity: 1, x: 0, filter: 'blur(0px)', scale: 1 }}
                 transition={{ duration: 0.65, delay: 0.16, ease: CARD_EASE }}
                 className="md:col-span-4 relative max-w-[270px] md:max-w-[320px] w-full mx-auto md:ml-auto md:mr-0 group"
               >
-                <div
-                  className="absolute -inset-2 rounded-2xl bg-gradient-to-tr from-[var(--p-accent)]/30 via-[var(--p-btn-bg)]/25 to-transparent blur-xl opacity-70 group-hover:opacity-100 transition-opacity duration-500 -z-10"
-                  aria-hidden="true"
-                />
-                <div className="relative aspect-[9/10] w-full rounded-xl overflow-hidden border border-[var(--p-accent)]/30 bg-[#0B0B0B] shadow-lg">
-                  <Image
-                    src="/projects/profile.jpg"
-                    alt="Marcelino M. Turangan"
-                    fill
-                    sizes="(max-width: 768px) 270px, 320px"
-                    priority
-                    className="object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+                <div className="float-slow relative">
+                  <div
+                    className="aura-breathe absolute -inset-3 rounded-2xl bg-gradient-to-tr from-[var(--p-accent)]/35 via-[var(--p-btn-bg)]/30 to-transparent blur-2xl -z-10"
+                    aria-hidden="true"
                   />
+                  <div className="relative aspect-[9/10] w-full rounded-xl overflow-hidden border border-[var(--p-accent)]/35 bg-[#0B0B0B] shadow-xl">
+                    <Image
+                      src="/projects/profile.jpg"
+                      alt="Marcelino M. Turangan"
+                      fill
+                      sizes="(max-width: 768px) 270px, 320px"
+                      priority
+                      className="object-cover object-center group-hover:scale-[1.05] transition-transform duration-500"
+                    />
+                  </div>
                 </div>
               </motion.div>
             </div>
 
-            {/* Single-line Hairline Metadata Strip */}
-            <div className="pt-4 border-t border-black/[0.08] dark:border-white/[0.08] grid grid-cols-2 gap-x-4 gap-y-2 sm:flex sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2 text-[13px] font-mono text-black/70 dark:text-white/65">
+            {/* Single-line Hairline Metadata Strip — staggered fade-in */}
+            <div className="pt-4 border-t border-black/[0.08] dark:border-white/[0.08] grid grid-cols-2 gap-x-4 gap-y-2 sm:flex sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2 text-[13px] font-mono text-[var(--p-text)]/75">
               {t.hero.metaStrip.map((item, idx) => (
-                <span key={item} className="inline-flex items-center gap-3">
+                <motion.span
+                  key={item}
+                  initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{ duration: 0.45, delay: 0.46 + idx * 0.08, ease: CARD_EASE }}
+                  whileHover={{ y: -2 }}
+                  className="inline-flex items-center gap-3 cursor-default"
+                >
                   {idx > 0 && (
-                    <span className="hidden sm:inline text-black/30 dark:text-white/30" aria-hidden="true">
+                    <span className="hidden sm:inline opacity-35" aria-hidden="true">
                       ·
                     </span>
                   )}
                   <span>{item}</span>
-                </span>
+                </motion.span>
               ))}
             </div>
           </section>
@@ -1017,21 +1049,22 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Project Rows — cards glide in from alternating sides with blur, text fades in */}
+            {/* Project Rows — cards glide in from alternating sides with blur on scroll, chips & text animate */}
             <div className="space-y-6">
               <AnimatePresence mode="popLayout" initial={false}>
                 {filteredProjects.map((project, idx) => {
-                  const fromX = idx % 2 === 0 ? -48 : 48;
+                  const fromX = idx % 2 === 0 ? -56 : 56;
                   return (
                   <motion.article
                     key={project.id}
                     layout
-                    initial={{ opacity: 0, x: fromX, filter: 'blur(14px)', scale: 0.97 }}
+                    initial={{ opacity: 0, x: fromX, filter: 'blur(14px)', scale: 0.96 }}
                     whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)', scale: 1 }}
-                    viewport={{ once: true, amount: 0.12 }}
+                    viewport={{ once: false, amount: 0.08 }}
                     exit={{ opacity: 0, x: fromX / 2, filter: 'blur(10px)', scale: 0.98 }}
-                    transition={{ duration: 0.6, ease: CARD_EASE }}
-                    className="glass-card glass-sheen rounded-xl p-4 sm:p-6 lg:p-7 border border-black/[0.12] dark:border-white/[0.12] hover:border-[var(--p-accent)]/50 transition-all duration-200 hover:-translate-y-1 group"
+                    whileHover={{ y: -5, scale: 1.008 }}
+                    transition={{ duration: 0.58, ease: CARD_EASE }}
+                    className="glass-card glass-sheen rounded-xl p-4 sm:p-6 lg:p-7 border border-black/[0.12] dark:border-white/[0.12] hover:border-[var(--p-accent)]/50 transition-colors duration-200 group"
                   >
                     {/* Mobile Header (shown above media on < lg so user sees title immediately) */}
                     <div className="lg:hidden mb-4">
@@ -1077,13 +1110,18 @@ export default function Home() {
                         </div>
 
                         <div className="flex flex-wrap gap-1.5 mb-5">
-                          {project.chips.map((chip) => (
-                            <span
+                          {project.chips.map((chip, cIdx) => (
+                            <motion.span
                               key={chip}
-                              className="text-[12.5px] font-mono px-2 py-0.5 rounded bg-black/[0.04] dark:bg-white/[0.05] border border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.1] text-[var(--p-text)]/80"
+                              initial={{ opacity: 0, scale: 0.85, y: 6 }}
+                              whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                              viewport={{ once: true, amount: 0.2 }}
+                              whileHover={{ y: -2, scale: 1.06 }}
+                              transition={{ duration: 0.3, delay: 0.08 + cIdx * 0.04, ease: CARD_EASE }}
+                              className="text-[12.5px] font-mono px-2 py-0.5 rounded bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.1] dark:border-white/[0.1] text-[var(--p-text)]/85 cursor-default"
                             >
                               {chip}
-                            </span>
+                            </motion.span>
                           ))}
                         </div>
 
@@ -1147,16 +1185,19 @@ export default function Home() {
 
             {/* Unified Ops Console Panel floating in from left with blur */}
             <motion.div
-              initial={{ opacity: 0, x: -48, filter: 'blur(14px)', scale: 0.98 }}
+              initial={{ opacity: 0, x: -56, filter: 'blur(14px)', scale: 0.97 }}
               whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)', scale: 1 }}
-              viewport={{ once: true, amount: 0.1 }}
+              viewport={{ once: false, amount: 0.08 }}
               transition={{ duration: 0.62, ease: CARD_EASE }}
               className="glass-card rounded-xl border border-black/[0.12] dark:border-white/[0.12] overflow-hidden"
             >
               {/* Top Console Status Bar */}
-              <div className="px-4 sm:px-5 py-3 border-b border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.08] bg-[#1C2A06]/[0.04] dark:bg-[#F6FFD9]/[0.03] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="px-4 sm:px-5 py-3 border-b border-black/[0.1] dark:border-white/[0.08] bg-black/[0.03] dark:bg-white/[0.03] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 text-[13px] font-mono">
-                  <span className="w-2 h-2 rounded-full bg-[var(--p-accent)] shrink-0" aria-hidden="true" />
+                  <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--p-accent)] opacity-70" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--p-accent)]" />
+                  </span>
                   <span className="text-[var(--p-text)] font-medium">{t.infra.consoleHost}</span>
                 </div>
                 <div className="text-[13px] font-mono text-[var(--p-text)]/70 tabular-nums">
@@ -1207,8 +1248,16 @@ export default function Home() {
                 })}
               </div>
 
-              {/* Console Tab Content */}
-              <div role="tabpanel" className="p-0">
+              {/* Console Tab Content — smooth slide + deblur transition on tab change */}
+              <div role="tabpanel" className="p-0 overflow-hidden">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={infraTab}
+                    initial={{ opacity: 0, x: 24, filter: 'blur(8px)' }}
+                    animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                    exit={{ opacity: 0, x: -24, filter: 'blur(8px)' }}
+                    transition={{ duration: 0.28, ease: CARD_EASE }}
+                  >
                 {infraTab === 'fleet' && (
                   <div className="divide-y divide-black/[0.06] dark:divide-white/[0.06]">
                     <div className="hidden md:grid md:grid-cols-[minmax(190px,1.1fr)_minmax(250px,1.45fr)_minmax(260px,1.65fr)_135px] gap-4 px-5 py-2.5 text-[13px] font-mono font-medium text-black/65 dark:text-white/60 bg-black/[0.02] dark:bg-white/[0.02]">
@@ -1470,17 +1519,23 @@ export default function Home() {
                         'OpenRouter',
                         'TokenHarbor',
                         'Combos: MODELSPAN · Hydrogen · 3.8F_GG · Bansos_men · Argon',
-                      ].map((textTag) => (
-                        <span
+                      ].map((textTag, idx) => (
+                        <motion.span
                           key={textTag}
-                          className="text-[13px] font-mono px-2.5 py-1 rounded bg-black/[0.04] dark:bg-white/[0.05] border border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.12] text-[var(--p-text)]/85"
+                          initial={{ opacity: 0, scale: 0.9, y: 6 }}
+                          animate={{ opacity: 1, scale: 1, y: 0 }}
+                          whileHover={{ y: -2, scale: 1.04 }}
+                          transition={{ duration: 0.28, delay: idx * 0.035, ease: CARD_EASE }}
+                          className="text-[13px] font-mono px-2.5 py-1 rounded bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.12] dark:border-white/[0.12] text-[var(--p-text)]/85 cursor-default"
                         >
                           {textTag}
-                        </span>
+                        </motion.span>
                       ))}
                     </div>
                   </div>
                 )}
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </motion.div>
           </section>
@@ -1508,10 +1563,10 @@ export default function Home() {
                   {experienceItems.map((exp, idx) => (
                     <motion.div
                       key={exp.role}
-                      initial={{ opacity: 0, y: 12 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.25 }}
-                      transition={{ duration: 0.5, delay: idx * 0.1, ease: CARD_EASE }}
+                      initial={{ opacity: 0, x: -36, filter: 'blur(10px)' }}
+                      whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                      viewport={{ once: false, amount: 0.2 }}
+                      transition={{ duration: 0.55, delay: idx * 0.1, ease: CARD_EASE }}
                       className={idx === 0 ? 'pb-6' : 'pt-6'}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1">
@@ -1531,15 +1586,15 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Education & ATS CV Sidebar Card floating in from right with blur */}
+              {/* Education & ATS CV Sidebar Card floating in from right with blur + subtle float */}
               <motion.div
-                initial={{ opacity: 0, x: 48, filter: 'blur(14px)', scale: 0.97 }}
+                initial={{ opacity: 0, x: 56, filter: 'blur(14px)', scale: 0.96 }}
                 whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)', scale: 1 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: false, amount: 0.15 }}
                 transition={{ duration: 0.6, ease: CARD_EASE }}
                 className="lg:col-span-4"
               >
-                <div className="glass-card glass-sheen rounded-xl border border-black/[0.12] dark:border-white/[0.12] p-6 flex flex-col justify-between gap-5">
+                <div className="float-subtle glass-card glass-sheen rounded-xl border border-black/[0.12] dark:border-white/[0.12] p-6 flex flex-col justify-between gap-5">
                   <div>
                     <div className="text-[12.5px] font-mono uppercase tracking-wider text-[var(--p-accent)] mb-1.5">
                       {t.experience.educationTitle}
@@ -1577,26 +1632,35 @@ export default function Home() {
               <h3 className="font-display text-lg sm:text-xl font-semibold tracking-tight mb-4">
                 {t.experience.stackTitle}
               </h3>
-              <div className="divide-y divide-[#1C2A06]/[0.08] dark:divide-[#F6FFD9]/[0.08] border-t border-black/[0.1] dark:border-white/[0.1]">
-                {stackRows.map((row) => (
-                  <div
+              <div className="divide-y divide-black/[0.08] dark:divide-white/[0.08] border-t border-black/[0.1] dark:border-white/[0.1]">
+                {stackRows.map((row, rIdx) => (
+                  <motion.div
                     key={row.area.en}
+                    initial={{ opacity: 0, x: -32, filter: 'blur(8px)' }}
+                    whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                    viewport={{ once: false, amount: 0.2 }}
+                    transition={{ duration: 0.48, delay: rIdx * 0.08, ease: CARD_EASE }}
                     className="py-3.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6"
                   >
-                    <div className="sm:w-48 shrink-0 text-[13px] font-mono font-medium text-[#0B0B0B]/85 dark:text-[#F6FFD9]/90">
+                    <div className="sm:w-48 shrink-0 text-[13px] font-mono font-medium text-[var(--p-text)]/90">
                       {row.area[lang]}
                     </div>
                     <div className="flex flex-wrap gap-1.5">
-                      {row.items.map((item) => (
-                        <span
+                      {row.items.map((item, iIdx) => (
+                        <motion.span
                           key={item}
-                          className="text-[13px] font-mono px-2.5 py-0.5 rounded bg-black/[0.04] dark:bg-white/[0.05] border border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.1] text-[var(--p-text)]/85"
+                          initial={{ opacity: 0, scale: 0.86, y: 6 }}
+                          whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                          viewport={{ once: true, amount: 0.2 }}
+                          whileHover={{ y: -3, scale: 1.06 }}
+                          transition={{ duration: 0.28, delay: iIdx * 0.035, ease: CARD_EASE }}
+                          className="text-[13px] font-mono px-2.5 py-0.5 rounded bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.1] dark:border-white/[0.1] text-[var(--p-text)]/85 cursor-default"
                         >
                           {item}
-                        </span>
+                        </motion.span>
                       ))}
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </motion.div>
@@ -1631,14 +1695,12 @@ export default function Home() {
               </motion.p>
             </div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 44, filter: 'blur(12px)', scale: 0.98 }}
-              whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)', scale: 1 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.6, ease: CARD_EASE }}
-              className="lg:col-span-5 flex flex-col gap-2.5 lg:items-stretch"
-            >
-              <a
+            <div className="lg:col-span-5 flex flex-col gap-2.5 lg:items-stretch">
+              <motion.a
+                initial={{ opacity: 0, x: 48, filter: 'blur(12px)' }}
+                whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                viewport={{ once: false, amount: 0.2 }}
+                transition={{ duration: 0.52, delay: 0.04, ease: CARD_EASE }}
                 href="https://wa.me/628979360724?text=Halo%20Marcelino,%20saya%20tertarik%20bekerjasama%20untuk%20proyek"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -1649,9 +1711,13 @@ export default function Home() {
                   <span>{t.contact.chatWa}</span>
                 </span>
                 <ArrowUpRight size={15} className="opacity-75" aria-hidden="true" />
-              </a>
+              </motion.a>
 
-              <button
+              <motion.button
+                initial={{ opacity: 0, x: 48, filter: 'blur(12px)' }}
+                whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                viewport={{ once: false, amount: 0.2 }}
+                transition={{ duration: 0.52, delay: 0.14, ease: CARD_EASE }}
                 type="button"
                 onClick={copyEmail}
                 className={`${btnSecondaryClass} justify-between`}
@@ -1664,12 +1730,16 @@ export default function Home() {
                   )}
                   <span className="truncate">{copiedEmail ? t.contact.emailCopied : t.contact.copyEmail}</span>
                 </span>
-              </button>
+              </motion.button>
               <span aria-live="polite" className="sr-only">
                 {copiedEmail ? t.contact.emailAriaCopied : ''}
               </span>
 
-              <a
+              <motion.a
+                initial={{ opacity: 0, x: 48, filter: 'blur(12px)' }}
+                whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                viewport={{ once: false, amount: 0.2 }}
+                transition={{ duration: 0.52, delay: 0.24, ease: CARD_EASE }}
                 href="/CV_Marcelino_M_Turangan.pdf"
                 download="CV_Marcelino_M_Turangan.pdf"
                 className={`${btnSecondaryClass} justify-between`}
@@ -1678,12 +1748,18 @@ export default function Home() {
                   <Download size={16} aria-hidden="true" />
                   <span>{t.contact.downloadCv}</span>
                 </span>
-              </a>
-            </motion.div>
+              </motion.a>
+            </div>
           </section>
 
           {/* Footer */}
-          <footer className="pt-8 border-t border-black/[0.08] dark:border-white/[0.08] flex flex-col sm:flex-row items-center justify-between text-[13px] text-black/65 dark:text-white/60 gap-4">
+          <motion.footer
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.2 }}
+            transition={{ duration: 0.5, ease: CARD_EASE }}
+            className="pt-8 border-t border-black/[0.08] dark:border-white/[0.08] flex flex-col sm:flex-row items-center justify-between text-[13px] opacity-75 gap-4"
+          >
             <div className="flex items-center gap-3">
               <BrandMark className="w-7 h-7 shrink-0" />
               <span>{t.footer.copyright}</span>
@@ -1715,7 +1791,7 @@ export default function Home() {
                 CV (PDF)
               </a>
             </div>
-          </footer>
+          </motion.footer>
         </main>
 
         {/* Native <dialog> Image Lightbox Modal */}
