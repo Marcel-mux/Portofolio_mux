@@ -172,7 +172,7 @@ function BrandMark({ className }: { className?: string }) {
         cx="53"
         cy="21"
         r="3.7"
-        className="fill-[#0066FF] dark:fill-[#2585FF]"
+        className="fill-[#4a6400] dark:fill-[#C9F31D]"
       />
     </svg>
   );
@@ -468,10 +468,10 @@ export default function Home() {
   });
 
   const btnPrimaryClass =
-    'inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-medium bg-[#0066ff] text-white hover:bg-[#0052cc] dark:hover:bg-[#2585ff] transition-all duration-150 hover:-translate-y-px active:translate-y-px active:scale-[0.985]';
+    'inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#1C2A06] text-[#F6FFD9] hover:bg-[#2a3e0a] dark:bg-[#C9F31D] dark:text-[#0B0B0B] dark:hover:bg-[#d8fa48] transition-all duration-150 hover:-translate-y-px active:translate-y-px active:scale-[0.985] shadow-sm';
 
   const btnSecondaryClass =
-    'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-medium bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.12] dark:border-white/[0.14] text-black/85 dark:text-white/90 hover:border-black/30 dark:hover:border-white/30 hover:bg-black/[0.07] dark:hover:bg-white/[0.09] transition-all duration-150 hover:-translate-y-px active:translate-y-px active:scale-[0.985]';
+    'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-medium bg-[#1C2A06]/[0.06] dark:bg-[#F6FFD9]/[0.06] backdrop-blur-md border border-[#1C2A06]/[0.16] dark:border-[#F6FFD9]/[0.14] text-[#0B0B0B] dark:text-[#F6FFD9] hover:border-[#1C2A06]/35 dark:hover:border-[#C9F31D]/45 hover:bg-[#1C2A06]/[0.1] dark:hover:bg-[#F6FFD9]/[0.1] transition-all duration-150 hover:-translate-y-px active:translate-y-px active:scale-[0.985]';
 
   const navItems: { id: SectionId; href: string; label: string }[] = [
     { id: 'projects', href: '#projects', label: t.nav.projects },
@@ -482,24 +482,28 @@ export default function Home() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen overflow-x-clip bg-white text-[#111214] dark:bg-[#08090a] dark:text-[#f5f6f8] transition-colors duration-200">
+      <div className="relative min-h-screen overflow-x-clip text-[#0B0B0B] dark:text-[#F6FFD9] transition-colors duration-200">
+        {/* 4-Stop Lime Marble + Dither Ambient Backdrop */}
+        <div className="fixed inset-0 -z-20 lime-marble-bg pointer-events-none" aria-hidden="true" />
+        <div className="fixed inset-0 -z-10 lime-dither-overlay pointer-events-none" aria-hidden="true" />
+
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#0066ff] focus:text-white focus:text-sm focus:font-medium focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#1C2A06] focus:text-[#F6FFD9] dark:focus:bg-[#C9F31D] dark:focus:text-[#0B0B0B] focus:text-sm focus:font-semibold focus:shadow-lg"
         >
           {t.hero.skipToContent}
         </a>
 
-        {/* Solid Opaque Navbar */}
-        <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#08090a]/95 backdrop-blur-sm border-b border-black/[0.08] dark:border-white/[0.08]">
+        {/* Frosted Glass Navbar */}
+        <header className="sticky top-0 z-50 bg-[#F6FFD9]/75 dark:bg-[#0B0B0B]/75 backdrop-blur-xl border-b border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.1]">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <a href="#" className="flex items-center gap-3 min-w-0 group">
               <BrandMark className="w-9 h-9 shrink-0 transition-transform duration-150 group-hover:scale-[1.03]" />
               <div className="min-w-0">
-                <span className="font-display font-semibold text-sm tracking-tight block truncate text-black/95 dark:text-white group-hover:text-[#0066ff] dark:group-hover:text-[#2585ff] transition-colors">
+                <span className="font-display font-semibold text-sm tracking-tight block truncate text-[#0B0B0B] dark:text-[#F6FFD9] group-hover:text-[#4a6400] dark:group-hover:text-[#C9F31D] transition-colors">
                   Marcelino M. Turangan
                 </span>
-                <span className="text-[12.5px] sm:text-[13px] text-black/60 dark:text-white/60 font-mono block -mt-0.5 truncate">
+                <span className="text-[12.5px] sm:text-[13px] text-[#1C2A06]/65 dark:text-[#F6FFD9]/60 font-mono block -mt-0.5 truncate">
                   <span className="sm:hidden">{t.hero.locationShort}</span>
                   <span className="hidden sm:inline">{t.hero.location}</span>
                 </span>
@@ -516,8 +520,8 @@ export default function Home() {
                       href={item.href}
                       className={`transition-colors underline-offset-[6px] hover:underline ${
                         isActive
-                          ? 'text-[#0066ff] dark:text-[#2585ff] font-semibold underline decoration-2'
-                          : 'text-black/70 dark:text-white/70 hover:text-black dark:hover:text-white'
+                          ? 'text-[#4a6400] dark:text-[#C9F31D] font-semibold underline decoration-2'
+                          : 'text-[#0B0B0B]/70 dark:text-[#F6FFD9]/75 hover:text-[#0B0B0B] dark:hover:text-[#F6FFD9]'
                       }`}
                     >
                       {item.label}
@@ -527,7 +531,7 @@ export default function Home() {
               </nav>
 
               <span
-                className="hidden md:block w-px h-4 bg-black/[0.12] dark:bg-white/[0.12] mx-1.5"
+                className="hidden md:block w-px h-4 bg-[#1C2A06]/[0.15] dark:bg-[#F6FFD9]/[0.15] mx-1.5"
                 aria-hidden="true"
               />
 
@@ -536,7 +540,7 @@ export default function Home() {
                 onClick={toggleLang}
                 title={t.nav.switchLang}
                 aria-label={t.nav.switchLang}
-                className="min-h-[40px] px-2.5 py-1.5 rounded-md bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.1] dark:border-white/[0.12] text-[13px] font-mono font-medium text-black/80 dark:text-white/85 hover:border-black/25 dark:hover:border-white/25 transition-all duration-150 active:scale-[0.985] inline-flex items-center gap-1.5"
+                className="min-h-[40px] px-2.5 py-1.5 rounded-md bg-[#1C2A06]/[0.06] dark:bg-[#F6FFD9]/[0.06] border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.14] text-[13px] font-mono font-medium text-[#0B0B0B]/85 dark:text-[#F6FFD9]/85 hover:border-[#1C2A06]/30 dark:hover:border-[#C9F31D]/45 transition-all duration-150 active:scale-[0.985] inline-flex items-center gap-1.5"
               >
                 <Globe size={14} aria-hidden="true" />
                 <span>{lang === 'id' ? 'EN' : 'ID'}</span>
@@ -546,7 +550,7 @@ export default function Home() {
                 type="button"
                 onClick={toggleTheme}
                 aria-label={resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-                className="min-h-[40px] min-w-[40px] p-2 rounded-md bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.1] dark:border-white/[0.12] text-black/80 dark:text-white/85 hover:border-black/25 dark:hover:border-white/25 transition-all duration-150 active:scale-[0.985] inline-flex items-center justify-center"
+                className="min-h-[40px] min-w-[40px] p-2 rounded-md bg-[#1C2A06]/[0.06] dark:bg-[#F6FFD9]/[0.06] border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.14] text-[#0B0B0B]/85 dark:text-[#F6FFD9]/85 hover:border-[#1C2A06]/30 dark:hover:border-[#C9F31D]/45 transition-all duration-150 active:scale-[0.985] inline-flex items-center justify-center"
               >
                 <Sun size={16} className="hidden dark:block" aria-hidden="true" />
                 <Moon size={16} className="block dark:hidden" aria-hidden="true" />
@@ -556,7 +560,7 @@ export default function Home() {
                 href="https://wa.me/628979360724?text=Halo%20Marcelino,%20saya%20tertarik%20dengan%20portofolio%20Anda"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[40px] text-sm font-medium px-3.5 py-1.5 rounded-md bg-[#111214] text-white dark:bg-white dark:text-[#08090a] hover:opacity-90 transition-all duration-150 hover:-translate-y-px active:translate-y-px active:scale-[0.985]"
+                className="hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[40px] text-sm font-semibold px-3.5 py-1.5 rounded-md bg-[#1C2A06] text-[#F6FFD9] dark:bg-[#C9F31D] dark:text-[#0B0B0B] hover:opacity-90 transition-all duration-150 hover:-translate-y-px active:translate-y-px active:scale-[0.985]"
               >
                 <MessageSquare size={14} aria-hidden="true" />
                 <span>{t.nav.hireMe}</span>
@@ -569,8 +573,8 @@ export default function Home() {
         <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 lg:pt-12 pb-16 sm:pb-20">
           {/* Hero Section — rendered immediately at opacity 1 on SSR/first-paint */}
           <section className="mb-16 sm:mb-20">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[12.5px] sm:text-[13px] font-mono bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.1] dark:border-white/[0.12] text-black/80 dark:text-white/85 mb-5 sm:mb-6">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[12.5px] sm:text-[13px] font-mono bg-[#1C2A06]/[0.06] dark:bg-[#F6FFD9]/[0.06] backdrop-blur-md border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.14] text-[#0B0B0B]/85 dark:text-[#F6FFD9]/85 mb-5 sm:mb-6">
+              <span className="w-2 h-2 rounded-full bg-[#4a6400] dark:bg-[#C9F31D] shrink-0" aria-hidden="true" />
               <span>{t.hero.badge}</span>
             </div>
 
@@ -614,15 +618,15 @@ export default function Home() {
                 </div>
 
                 {/* Secondary Plain Text Links */}
-                <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1 text-[13px] sm:text-sm font-mono text-black/75 dark:text-white/75">
+                <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1 text-[13px] sm:text-sm font-mono text-[#1C2A06]/75 dark:text-[#F6FFD9]/75">
                   <button
                     type="button"
                     onClick={copyEmail}
                     aria-label={t.contact.copyEmail}
-                    className="inline-flex items-center gap-1.5 min-h-[40px] hover:text-[#0066ff] dark:hover:text-[#2585ff] hover:underline underline-offset-4 transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[40px] hover:text-[#4a6400] dark:hover:text-[#C9F31D] hover:underline underline-offset-4 transition-colors"
                   >
                     {copiedEmail ? (
-                      <Check size={14} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                      <Check size={14} className="text-emerald-600 dark:text-[#C9F31D]" aria-hidden="true" />
                     ) : (
                       <Copy size={14} aria-hidden="true" />
                     )}
@@ -632,7 +636,7 @@ export default function Home() {
                     href="https://github.com/Marcel-mux"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 min-h-[40px] hover:text-[#0066ff] dark:hover:text-[#2585ff] hover:underline underline-offset-4 transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[40px] hover:text-[#4a6400] dark:hover:text-[#C9F31D] hover:underline underline-offset-4 transition-colors"
                   >
                     <Code2 size={14} aria-hidden="true" />
                     <span>{t.hero.github}</span>
@@ -642,7 +646,7 @@ export default function Home() {
                     href="https://www.threads.net/@marcelt_0"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 min-h-[40px] hover:text-[#0066ff] dark:hover:text-[#2585ff] hover:underline underline-offset-4 transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[40px] hover:text-[#4a6400] dark:hover:text-[#C9F31D] hover:underline underline-offset-4 transition-colors"
                   >
                     <AtSign size={14} aria-hidden="true" />
                     <span>{t.hero.threads}</span>
@@ -652,7 +656,7 @@ export default function Home() {
               </div>
 
               {/* Profile Photo */}
-              <div className="md:col-span-4 relative aspect-[9/10] max-w-[270px] md:max-w-[320px] w-full mx-auto md:ml-auto md:mr-0 rounded-xl overflow-hidden border border-black/[0.12] dark:border-white/[0.14] bg-[#0b0d10] group">
+              <div className="md:col-span-4 relative aspect-[9/10] max-w-[270px] md:max-w-[320px] w-full mx-auto md:ml-auto md:mr-0 rounded-xl overflow-hidden border border-[#1C2A06]/[0.18] dark:border-[#C9F31D]/[0.25] bg-[#0B0B0B] shadow-lg group">
                 <Image
                   src="/projects/profile.jpg"
                   alt="Marcelino M. Turangan"
@@ -681,9 +685,9 @@ export default function Home() {
 
           {/* 01 / Projects Section */}
           <section id="projects" className="mb-20 sm:mb-24">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 pb-4 border-b border-black/[0.08] dark:border-white/[0.08]">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 pb-4 border-b border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.1]">
               <div>
-                <span className="text-[13px] font-mono uppercase tracking-wider text-[#0066ff] dark:text-[#2585ff] block mb-1.5">
+                <span className="text-[13px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] block mb-1.5">
                   {t.projects.sectionPre}
                 </span>
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em]">
@@ -695,7 +699,7 @@ export default function Home() {
               <div
                 role="group"
                 aria-label={t.projects.filterAria}
-                className="grid grid-cols-2 sm:inline-flex p-1 rounded-lg bg-black/[0.04] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.1] text-[13px] font-medium w-full sm:w-auto gap-1"
+                className="grid grid-cols-2 sm:inline-flex p-1 rounded-lg bg-[#1C2A06]/[0.05] dark:bg-[#F6FFD9]/[0.05] backdrop-blur-md border border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.12] text-[13px] font-medium w-full sm:w-auto gap-1"
               >
                 {(
                   [
@@ -712,8 +716,8 @@ export default function Home() {
                     onClick={() => setActiveTab(tab.key)}
                     className={`min-h-[38px] px-3 py-1.5 rounded-md transition-all duration-150 active:scale-[0.985] text-[13px] font-mono whitespace-nowrap ${
                       activeTab === tab.key
-                        ? 'bg-[#0066ff] text-white shadow-sm'
-                        : 'text-black/70 dark:text-white/70 hover:text-black dark:hover:text-white'
+                        ? 'bg-[#1C2A06] text-[#F6FFD9] dark:bg-[#C9F31D] dark:text-[#0B0B0B] font-semibold shadow-sm'
+                        : 'text-[#1C2A06]/75 dark:text-[#F6FFD9]/75 hover:text-[#0B0B0B] dark:hover:text-[#F6FFD9]'
                     }`}
                   >
                     {tab.label}
@@ -733,11 +737,11 @@ export default function Home() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.99 }}
                     transition={{ duration: 0.22 }}
-                    className="rounded-xl p-4 sm:p-6 lg:p-7 bg-[#f8f9fb] dark:bg-[#0e1013] border border-black/[0.09] dark:border-white/[0.11] hover:border-black/20 dark:hover:border-white/20 transition-all duration-200 hover:-translate-y-0.5 group"
+                    className="glass-card rounded-xl p-4 sm:p-6 lg:p-7 border border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.11] hover:border-[#1C2A06]/30 dark:hover:border-[#C9F31D]/35 transition-all duration-200 hover:-translate-y-0.5 group"
                   >
                     {/* Mobile Header (shown above media on < lg so user sees title immediately) */}
                     <div className="lg:hidden mb-4">
-                      <div className="text-[12.5px] font-mono tracking-wide text-[#0066ff] dark:text-[#2585ff] uppercase mb-1">
+                      <div className="text-[12.5px] font-mono tracking-wide text-[#4a6400] dark:text-[#C9F31D] uppercase mb-1">
                         {project.tag[lang]}
                       </div>
                       <h3 className="font-display text-xl font-semibold tracking-tight">
@@ -755,7 +759,7 @@ export default function Home() {
                       {/* Content */}
                       <div className="w-full flex-1 min-w-0">
                         <div className="hidden lg:block">
-                          <div className="text-[13px] font-mono tracking-wide text-[#0066ff] dark:text-[#2585ff] uppercase mb-1.5">
+                          <div className="text-[13px] font-mono tracking-wide text-[#4a6400] dark:text-[#C9F31D] uppercase mb-1.5">
                             {project.tag[lang]}
                           </div>
 
@@ -817,26 +821,26 @@ export default function Home() {
           {/* 02 / Ops Console & Infrastructure */}
           <section id="infra" className="mb-20 sm:mb-24">
             <div className="mb-7">
-              <span className="text-[13px] font-mono uppercase tracking-wider text-[#0066ff] dark:text-[#2585ff] block mb-1.5">
+              <span className="text-[13px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] block mb-1.5">
                 {t.infra.sectionPre}
               </span>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em] mb-2">
                 {t.infra.sectionTitle}
               </h2>
-              <p className="text-base text-black/75 dark:text-white/75 max-w-2xl leading-relaxed">
+              <p className="text-base text-[#1C2A06]/80 dark:text-[#F6FFD9]/75 max-w-2xl leading-relaxed">
                 {t.infra.sectionDesc}
               </p>
             </div>
 
             {/* Unified Ops Console Panel */}
-            <div className="rounded-xl border border-black/[0.1] dark:border-white/[0.12] bg-[#f8f9fb] dark:bg-[#0e1013] overflow-hidden">
+            <div className="glass-card rounded-xl border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.12] overflow-hidden">
               {/* Top Console Status Bar */}
-              <div className="px-4 sm:px-5 py-3 border-b border-black/[0.08] dark:border-white/[0.08] bg-black/[0.025] dark:bg-white/[0.025] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="px-4 sm:px-5 py-3 border-b border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.08] bg-[#1C2A06]/[0.04] dark:bg-[#F6FFD9]/[0.03] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 text-[13px] font-mono">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
-                  <span className="text-black/90 dark:text-white/95 font-medium">{t.infra.consoleHost}</span>
+                  <span className="w-2 h-2 rounded-full bg-[#4a6400] dark:bg-[#C9F31D] shrink-0" aria-hidden="true" />
+                  <span className="text-[#0B0B0B] dark:text-[#F6FFD9] font-medium">{t.infra.consoleHost}</span>
                 </div>
-                <div className="text-[13px] font-mono text-black/65 dark:text-white/65 tabular-nums">
+                <div className="text-[13px] font-mono text-[#1C2A06]/70 dark:text-[#F6FFD9]/65 tabular-nums">
                   {t.infra.consoleSummary}
                 </div>
               </div>
@@ -845,7 +849,7 @@ export default function Home() {
               <div
                 role="tablist"
                 aria-label="Infrastructure views"
-                className="flex flex-wrap border-b border-black/[0.08] dark:border-white/[0.08] bg-white/60 dark:bg-black/20 px-2 sm:px-4 gap-1 max-w-full"
+                className="flex flex-wrap border-b border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.08] bg-white/40 dark:bg-black/25 px-2 sm:px-4 gap-1 max-w-full"
               >
                 {(
                   [
@@ -866,8 +870,8 @@ export default function Home() {
                       onClick={() => setInfraTab(tab.key)}
                       className={`min-h-[44px] px-3 sm:px-3.5 py-2.5 text-[13px] font-mono whitespace-nowrap border-b-2 transition-colors ${
                         active
-                          ? 'border-[#0066ff] dark:border-[#2585ff] text-black dark:text-white font-medium'
-                          : 'border-transparent text-black/65 dark:text-white/60 hover:text-black dark:hover:text-white'
+                          ? 'border-[#4a6400] dark:border-[#C9F31D] text-[#0B0B0B] dark:text-[#C9F31D] font-semibold'
+                          : 'border-transparent text-[#1C2A06]/65 dark:text-[#F6FFD9]/60 hover:text-[#0B0B0B] dark:hover:text-[#F6FFD9]'
                       }`}
                     >
                       {tab.label}
@@ -927,7 +931,7 @@ export default function Home() {
                                 node.statusType === 'online'
                                   ? 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25'
                                   : node.statusType === 'watchdog'
-                                    ? 'bg-[#0066ff]/12 text-[#0052cc] dark:text-[#60a5fa] border border-[#0066ff]/25'
+                                    ? 'bg-[#C9F31D]/20 text-[#3c5200] dark:bg-[#C9F31D]/15 dark:text-[#C9F31D] border border-[#4a6400]/25 dark:border-[#C9F31D]/30'
                                     : node.statusType === 'autowake'
                                       ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border border-amber-500/30'
                                       : 'bg-black/[0.05] dark:bg-white/[0.06] text-black/75 dark:text-white/70 border border-black/10 dark:border-white/15'
@@ -938,7 +942,7 @@ export default function Home() {
                                   node.statusType === 'online'
                                     ? 'bg-emerald-500'
                                     : node.statusType === 'watchdog'
-                                      ? 'bg-[#0066ff] dark:bg-[#60a5fa]'
+                                      ? 'bg-[#4a6400] dark:bg-[#C9F31D]'
                                       : node.statusType === 'autowake'
                                         ? 'bg-amber-500'
                                         : 'bg-black/45 dark:bg-white/45'
@@ -1040,8 +1044,8 @@ export default function Home() {
                             onClick={() => setCronFilter(f.key)}
                             className={`min-h-[32px] px-2.5 py-1 rounded-md text-[12px] font-mono transition-colors ${
                               selected
-                                ? 'bg-[#111214] text-white dark:bg-white dark:text-[#08090a] font-medium'
-                                : 'bg-black/[0.04] dark:bg-white/[0.05] text-black/70 dark:text-white/70 hover:text-black dark:hover:text-white border border-black/[0.08] dark:border-white/[0.1]'
+                                ? 'bg-[#1C2A06] text-[#F6FFD9] dark:bg-[#C9F31D] dark:text-[#0B0B0B] font-semibold'
+                                : 'bg-[#1C2A06]/[0.05] dark:bg-[#F6FFD9]/[0.06] text-[#1C2A06]/75 dark:text-[#F6FFD9]/75 hover:text-[#0B0B0B] dark:hover:text-[#F6FFD9] border border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.12]'
                             }`}
                           >
                             {f.label}
@@ -1122,10 +1126,10 @@ export default function Home() {
                   <div className="p-5 sm:p-6">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                       <div className="flex items-center gap-2">
-                        <Cpu size={16} className="text-[#0066ff] dark:text-[#2585ff]" aria-hidden="true" />
+                        <Cpu size={16} className="text-[#4a6400] dark:text-[#C9F31D]" aria-hidden="true" />
                         <h3 className="text-base font-medium">{t.infra.aiGatewayTitle}</h3>
                       </div>
-                      <span className="text-[13px] font-mono text-black/65 dark:text-white/65">
+                      <span className="text-[13px] font-mono text-[#1C2A06]/70 dark:text-[#F6FFD9]/65">
                         {t.infra.aiGatewayDesc}
                       </span>
                     </div>
@@ -1142,7 +1146,7 @@ export default function Home() {
                       ].map((textTag) => (
                         <span
                           key={textTag}
-                          className="text-[13px] font-mono px-2.5 py-1 rounded bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.08] dark:border-white/[0.1] text-black/80 dark:text-white/80"
+                          className="text-[13px] font-mono px-2.5 py-1 rounded bg-[#1C2A06]/[0.05] dark:bg-[#F6FFD9]/[0.06] border border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.12] text-[#0B0B0B]/85 dark:text-[#F6FFD9]/85"
                         >
                           {textTag}
                         </span>
@@ -1156,8 +1160,8 @@ export default function Home() {
 
           {/* 03 / Background & Core Stack Matrix */}
           <section id="background" className="mb-16 sm:mb-20">
-            <div className="mb-8 pb-4 border-b border-black/[0.08] dark:border-white/[0.08]">
-              <span className="text-[13px] font-mono uppercase tracking-wider text-[#0066ff] dark:text-[#2585ff] block mb-1.5">
+            <div className="mb-8 pb-4 border-b border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.1]">
+              <span className="text-[13px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] block mb-1.5">
                 {t.experience.sectionPre}
               </span>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em]">
@@ -1167,19 +1171,19 @@ export default function Home() {
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 mb-12">
               <div className="lg:col-span-8">
-                <div className="divide-y divide-black/[0.08] dark:divide-white/[0.08]">
+                <div className="divide-y divide-[#1C2A06]/[0.1] dark:divide-[#F6FFD9]/[0.08]">
                   {experienceItems.map((exp, idx) => (
                     <div key={exp.role} className={idx === 0 ? 'pb-6' : 'pt-6'}>
                       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1">
                         <h3 className="font-display text-lg font-semibold tracking-tight">{exp.role}</h3>
-                        <span className="text-[13px] font-mono text-black/65 dark:text-white/60">
+                        <span className="text-[13px] font-mono text-[#1C2A06]/70 dark:text-[#F6FFD9]/60">
                           {exp.period[lang]}
                         </span>
                       </div>
-                      <div className="text-[13px] font-mono text-black/65 dark:text-white/60 mb-2.5">
+                      <div className="text-[13px] font-mono text-[#1C2A06]/70 dark:text-[#F6FFD9]/60 mb-2.5">
                         {exp.org}
                       </div>
-                      <p className="text-base text-black/75 dark:text-white/75 leading-relaxed">
+                      <p className="text-base text-[#0B0B0B]/80 dark:text-[#F6FFD9]/80 leading-relaxed">
                         {exp.summary[lang]}
                       </p>
                     </div>
@@ -1189,21 +1193,21 @@ export default function Home() {
 
               {/* Education & ATS CV Sidebar */}
               <div className="lg:col-span-4">
-                <div className="rounded-xl bg-[#f8f9fb] dark:bg-[#0e1013] border border-black/[0.09] dark:border-white/[0.11] p-6 flex flex-col justify-between gap-5">
+                <div className="glass-card rounded-xl border border-[#1C2A06]/[0.14] dark:border-[#F6FFD9]/[0.12] p-6 flex flex-col justify-between gap-5">
                   <div>
-                    <div className="text-[12.5px] font-mono uppercase tracking-wider text-black/60 dark:text-white/55 mb-1.5">
+                    <div className="text-[12.5px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] mb-1.5">
                       {t.experience.educationTitle}
                     </div>
-                    <div className="font-display text-lg font-semibold text-black/90 dark:text-white/95">
+                    <div className="font-display text-lg font-semibold text-[#0B0B0B] dark:text-[#F6FFD9]">
                       {t.experience.school}
                     </div>
-                    <div className="text-sm text-black/65 dark:text-white/65 mt-1">
+                    <div className="text-sm text-[#1C2A06]/70 dark:text-[#F6FFD9]/65 mt-1">
                       {t.experience.schoolDetail}
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-black/[0.08] dark:border-white/[0.08]">
-                    <div className="text-sm text-black/65 dark:text-white/65 mb-3">{t.experience.cvPrompt}</div>
+                  <div className="pt-4 border-t border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.1]">
+                    <div className="text-sm text-[#1C2A06]/75 dark:text-[#F6FFD9]/70 mb-3">{t.experience.cvPrompt}</div>
                     <a
                       href="/CV_Marcelino_M_Turangan.pdf"
                       download="CV_Marcelino_M_Turangan.pdf"
@@ -1222,20 +1226,20 @@ export default function Home() {
               <h3 className="font-display text-lg sm:text-xl font-semibold tracking-tight mb-4">
                 {t.experience.stackTitle}
               </h3>
-              <div className="divide-y divide-black/[0.06] dark:divide-white/[0.06] border-t border-black/[0.08] dark:border-white/[0.08]">
+              <div className="divide-y divide-[#1C2A06]/[0.08] dark:divide-[#F6FFD9]/[0.08] border-t border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.1]">
                 {stackRows.map((row) => (
                   <div
                     key={row.area.en}
                     className="py-3.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6"
                   >
-                    <div className="sm:w-48 shrink-0 text-[13px] font-mono font-medium text-black/85 dark:text-white/90">
+                    <div className="sm:w-48 shrink-0 text-[13px] font-mono font-medium text-[#0B0B0B]/85 dark:text-[#F6FFD9]/90">
                       {row.area[lang]}
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {row.items.map((item) => (
                         <span
                           key={item}
-                          className="text-[13px] font-mono px-2.5 py-0.5 rounded bg-black/[0.04] dark:bg-white/[0.05] border border-black/[0.07] dark:border-white/[0.09] text-black/80 dark:text-white/80"
+                          className="text-[13px] font-mono px-2.5 py-0.5 rounded bg-[#1C2A06]/[0.05] dark:bg-[#F6FFD9]/[0.06] border border-[#1C2A06]/[0.1] dark:border-[#F6FFD9]/[0.1] text-[#0B0B0B]/85 dark:text-[#F6FFD9]/85"
                         >
                           {item}
                         </span>
@@ -1250,10 +1254,10 @@ export default function Home() {
           {/* 04 / Editorial Split Contact */}
           <section
             id="contact"
-            className="py-12 sm:py-14 border-t border-black/[0.08] dark:border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+            className="py-12 sm:py-14 border-t border-[#1C2A06]/[0.12] dark:border-[#F6FFD9]/[0.1] grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
           >
             <div className="lg:col-span-7">
-              <span className="text-[13px] font-mono uppercase tracking-wider text-[#0066ff] dark:text-[#2585ff] block mb-2">
+              <span className="text-[13px] font-mono uppercase tracking-wider text-[#4a6400] dark:text-[#C9F31D] block mb-2">
                 {t.contact.sectionPre}
               </span>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em] mb-3">

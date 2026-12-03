@@ -76,13 +76,13 @@ export default function RootLayout({
     <html lang="id" data-type="software" className="scroll-smooth" suppressHydrationWarning>
       <head>
         <meta name="color-scheme" content="light dark" />
-        <meta name="theme-color" content="#08090a" />
+        <meta name="theme-color" content="#0B0B0B" />
         <meta name="page-type" content="software" />
         <meta name="site-kind" content="software" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body
-        className={`${spaceGrotesk.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable} font-sans text-base bg-white text-[#111214] dark:bg-dark-bg dark:text-dark-text min-h-screen selection:bg-[#0066ff]/25`}
+        className={`${spaceGrotesk.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable} font-sans text-base bg-[#F6FFD9] text-[#0B0B0B] dark:bg-[#0B0B0B] dark:text-[#F6FFD9] min-h-screen selection:bg-[#C9F31D]/35`}
       >
         {children}
       </body>
