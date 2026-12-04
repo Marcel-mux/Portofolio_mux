@@ -37,7 +37,7 @@ import {
 } from '../data/translations';
 
 type Scheme = 'dark' | 'light';
-type PaletteKey = 'lime' | 'blush' | 'lagoon' | 'neon' | 'ember' | 'horizon' | 'ultraviolet';
+type PaletteKey = 'original' | 'lime' | 'blush' | 'lagoon' | 'neon' | 'ember' | 'horizon' | 'ultraviolet';
 type CronFilterKey = 'all' | 'active' | 'agent' | 'paused';
 type SectionId = 'projects' | 'infra' | 'background' | 'contact';
 
@@ -48,6 +48,7 @@ const PALETTES: {
   stops: [string, string, string, string];
   bg: { light: string; dark: string };
 }[] = [
+  { id: 'original', name: 'Original', tag: 'Classic', stops: ['#08090A', '#0E1013', '#0066FF', '#F5F6F8'], bg: { light: '#ffffff', dark: '#08090a' } },
   { id: 'lime', name: 'Lime', tag: 'Marble', stops: ['#0B0B0B', '#1C2A06', '#C9F31D', '#F6FFD9'], bg: { light: '#f6ffd9', dark: '#0b0b0b' } },
   { id: 'blush', name: 'Blush', tag: 'Grain', stops: ['#4250D8', '#4096E4', '#CDD7E0', '#FDA5F0'], bg: { light: '#f3f6fc', dark: '#0b0e1e' } },
   { id: 'lagoon', name: 'Lagoon', tag: 'Marble', stops: ['#03045E', '#0077B6', '#00B4D8', '#CAF0F8'], bg: { light: '#ebfafd', dark: '#03061a' } },

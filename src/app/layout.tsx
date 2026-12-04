@@ -64,10 +64,11 @@ const themeInitScript = `
     document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.classList.toggle('light', !isDark);
     var pal = localStorage.getItem('portfolio-palette');
-    var allowed = ['lime','blush','lagoon','neon','ember','horizon','ultraviolet'];
+    var allowed = ['original','lime','blush','lagoon','neon','ember','horizon','ultraviolet'];
     var activePal = pal && allowed.indexOf(pal) !== -1 ? pal : 'lime';
     document.documentElement.setAttribute('data-palette', activePal);
     var bgMap = {
+      original: ['#ffffff', '#08090a'],
       lime: ['#f6ffd9', '#0b0b0b'],
       blush: ['#f3f6fc', '#0b0e1e'],
       lagoon: ['#ebfafd', '#03061a'],

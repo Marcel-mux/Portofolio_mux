@@ -57,6 +57,50 @@ html.dark {
     linear-gradient(180deg, #0b0b0b 0%, #0f1407 52%, #0b0b0b 100%);
 }
 
+/* ===== ORIGINAL (#08090A · #0E1013 · #0066FF · #F5F6F8) ===== */
+html[data-palette="original"] {
+  --p-bg: #ffffff;
+  --p-bg-rgb: 255 255 255;
+  --p-text: #111214;
+  --p-text-rgb: 17 18 20;
+  --p-accent: #0066ff;
+  --p-accent-rgb: 0 102 255;
+  --p-btn-bg: #0066ff;
+  --p-btn-bg-rgb: 0 102 255;
+  --p-btn-ink: #ffffff;
+  --p-btn-ink-rgb: 255 255 255;
+  --p-orb-a: rgba(0, 102, 255, 0.05);
+  --p-orb-b: rgba(17, 18, 20, 0.03);
+  --p-glass-bg: rgba(248, 249, 251, 0.92);
+  --p-glass-nav: rgba(255, 255, 255, 0.95);
+  --p-glass-border: rgba(0, 0, 0, 0.09);
+  --p-glass-hover: rgba(0, 102, 255, 0.35);
+  --p-sheen: rgba(0, 102, 255, 0.09);
+  --p-spotlight: radial-gradient(520px circle at var(--mx, 50vw) var(--my, 25vh), rgba(0, 102, 255, 0.06), transparent 65%);
+  --p-marble-bg: linear-gradient(180deg, #ffffff 0%, #ffffff 100%);
+}
+html.dark[data-palette="original"] {
+  --p-bg: #08090a;
+  --p-bg-rgb: 8 9 10;
+  --p-text: #f5f6f8;
+  --p-text-rgb: 245 246 248;
+  --p-accent: #2585ff;
+  --p-accent-rgb: 37 133 255;
+  --p-btn-bg: #0066ff;
+  --p-btn-bg-rgb: 0 102 255;
+  --p-btn-ink: #ffffff;
+  --p-btn-ink-rgb: 255 255 255;
+  --p-orb-a: rgba(37, 133, 255, 0.08);
+  --p-orb-b: rgba(14, 16, 19, 0.35);
+  --p-glass-bg: rgba(14, 16, 19, 0.92);
+  --p-glass-nav: rgba(8, 9, 10, 0.95);
+  --p-glass-border: rgba(255, 255, 255, 0.11);
+  --p-glass-hover: rgba(37, 133, 255, 0.42);
+  --p-sheen: rgba(37, 133, 255, 0.11);
+  --p-spotlight: radial-gradient(560px circle at var(--mx, 50vw) var(--my, 25vh), rgba(37, 133, 255, 0.08), transparent 65%);
+  --p-marble-bg: linear-gradient(180deg, #08090a 0%, #08090a 100%);
+}
+
 /* ===== BLUSH (#4250D8 · #4096E4 · #CDD7E0 · #FDA5F0) ===== */
 html[data-palette="blush"] {
   --p-bg: #f3f6fc;
@@ -420,6 +464,11 @@ html.dark .lime-dither-overlay {
   background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
   background-size: 3px 3px;
   opacity: 0.16;
+}
+
+html[data-palette="original"] .lime-dither-overlay,
+html.dark[data-palette="original"] .lime-dither-overlay {
+  opacity: 0;
 }
 
 /* Frosted glass surface */
